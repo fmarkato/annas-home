@@ -97,6 +97,7 @@ function primePlayer(){if(!ac)return;ensurePlayer();if(player&&!player.dataset.p
 function fileFade(v,secs){if(!fileGain)return;const t=ac.currentTime;fileGain.gain.cancelScheduledValues(t);fileGain.gain.setValueAtTime(fileGain.gain.value,t);fileGain.gain.linearRampToValueAtTime(v,t+secs)}
 function stopFile(secs=.4){if(!player)return;fileFade(0,secs);player.onended=null;const p=player;clearTimeout(stopFile.t);stopFile.t=setTimeout(()=>{if(!curSt||!curSt.list)p.pause()},secs*1000+80)}
 let musicFlat=false; /* songs may sit in music/<station>/ or loose next to index.html */
+try{fetch(`music/lofi/${LISTS.lofi[0][0]}.mp3`,{method:'HEAD',cache:'no-store'}).then(r=>{if(!r.ok)musicFlat=true}).catch(()=>{})}catch(e){}
 function playFile(st){
   ensurePlayer();curTrack=nextTrack(st.list);clearTimeout(stopFile.t);
   player.onended=()=>{if(curSt===st){playFile(st);showSong()}};const nm=curTrack[0],paths=musicFlat?[`${nm}.mp3`,`music/${st.list}/${nm}.mp3`]:[`music/${st.list}/${nm}.mp3`,`${nm}.mp3`];let pi=0;
