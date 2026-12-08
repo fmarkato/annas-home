@@ -848,7 +848,7 @@ function storyChoice(i){
   if(ch.next!=null)return openStory(story.id,ch.next,ch.say||story.say);
   if(ch.done){
     const c=Object.assign({},STORY_CATS[ch.done]);sfx('welcome');S.cats.push(c);const a=spawn(c,'door');modal.classList.remove('open');S.pending=null;
-    if(ch.done==='mamos'){goSpot(a,'hearth','sleep');S.story={stage:'mamosHome',namiAt:Date.now()+10*MIN};S.letter={at:Date.now()+5*MIN};tip('feed1','Mamos will wake up hungry. He always does. Tap the food bowl on the floor to fill it. (Tap Anna to dress her up!)')}
+    if(ch.done==='mamos'){goSpot(a,'hearth','sleep');S.story={stage:'mamosHome',namiAt:Date.now()+10*MIN};S.letter={at:Date.now()+1*MIN};tip('feed1','Mamos will wake up hungry. He always does. Tap the food bowl on the floor to fill it. (Tap Anna to dress her up!)')}
     else{a.queue=[floorPt(),floorPt()];goTo(a,rand(300,360),rand(250,280),'zoom',78);S.story.stage='done';S.story.bonusAt=Date.now()+5*MIN;S.daily=dayKey();updTaskChip();S.nextEventAt=Date.now()+rand(2,4)*HOUR;tip('nami','Mamos and Nami are best friends. Watch them groom each other and play!')}
     renderRoom();hud();updateNotice();save();
   }
