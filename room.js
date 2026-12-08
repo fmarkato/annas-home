@@ -131,7 +131,7 @@ function initRoomArt(){
   recolor('d-tunnel','d-tunnel2',[['#8fb9d6','#d9b8ea'],['#6f9cbf','#b993d4'],['#7fabcc','#c9a4de']]);
   $('#L-wall').insertAdjacentHTML('afterend','<g id="L-web"></g>');
   const m=document.createElementNS(NS,'svg');m.setAttribute('style','position:fixed;left:0;top:0;width:10px;height:10px;opacity:0;pointer-events:none');m.setAttribute('viewBox','0 0 540 300');document.body.appendChild(m);
-  for(const c of FURN)for(const v of c.vars)if(v.def&&!DEFHTML[v.def]){const d=document.getElementById(v.def);if(!d)continue;DEFHTML[v.def]=d.innerHTML;
+  for(const c of FURN)for(const v of c.vars)if(v.def&&!DEFHTML[v.def]){const d=document.getElementById(v.def);if(!d)continue;{const at=[...d.attributes].filter(a=>a.name!=='id').map(a=>`${a.name}="${a.value}"`).join(' ');DEFHTML[v.def]=at?`<g ${at}>${d.innerHTML}</g>`:d.innerHTML}
     m.innerHTML=`<use href="#${v.def}"/>`;try{const b=m.firstChild.getBBox();DEFBB[v.def]=[b.x,b.y,b.width,b.height]}catch(e){DEFBB[v.def]=[0,0,540,300]}}
   m.remove();
 }

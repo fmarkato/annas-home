@@ -53,25 +53,25 @@ function newOrder(first){
   if(first){const own=Object.keys(S.zoom.clay).filter(k=>S.zoom.clay[k]>0);req.clay=own.length?pick(own):'blue'}
   else{
     const techs=Object.keys(S.zoom.techs).filter(k=>k!=='plain');
-    const opts=['clay','shape','build','q'].concat(techs.length?['tech']:[]),n=Math.random()<.55?1:2;
+    const opts=['clay','shape','build'].concat(techs.length?['tech']:[]),n=Math.random()<.55?1:2;
     for(const o of [...opts].sort(()=>Math.random()-.5).slice(0,n)){
       if(o==='clay')req.clay=pick(CLAYS.filter(c=>!c.prem)).k;
       if(o==='shape')req.shape=pick(shapesUnlocked()).k;
       if(o==='build')req.build=pick(['stud'].concat(level()>=2?['drop']:[],level()>=4?['link']:[]));
-      if(o==='q')req.q=2;
       if(o==='tech')req.tech=pick(techs);
     }
   }
   if(req.shape&&req.build){const sh=SHAPES.find(x=>x.k===req.shape);if(sh&&req.build!=='link'&&!sh.builds.includes(req.build))req.build=sh.builds[0]}
-  const pay=Math.round((22+Object.keys(req).length*14+(req.q?25:0)+(req.tech?8:0))*rand(.9,1.2));
+  const pay=Math.round((30+Object.keys(req).length*16+(req.tech?8:0))*rand(.9,1.2));
   const o={id:'o'+Date.now().toString(36)+Math.floor(Math.random()*999),who:pick(CUSTOMERS),req,pay,until:Date.now()+30*HOUR};
   S.orders.push(o);return o;
 }
-const orderMatch=(o,p)=>(!o.req.clay||p.clays.includes(o.req.clay))&&(!o.req.shape||p.shape===o.req.shape)&&(!o.req.build||p.build===o.req.build)&&(!o.req.q||p.q>=o.req.q)&&(!o.req.tech||p.tech===o.req.tech);
+const orderMatch=(o,p)=>(!o.req.clay||p.clays.includes(o.req.clay))&&(!o.req.shape||p.shape===o.req.shape)&&(!o.req.build||p.build===o.req.build)&&(!o.req.tech||p.tech===o.req.tech);
+const ORDER_QM=[.7,1,1.4,2],orderPay=(o,p)=>Math.round(o.pay*(ORDER_QM[p?p.q:1]??1)),orderRange=o=>`${orderPay(o,{q:0})}–${orderPay(o,{q:3})}`;
 const orderFor=p=>(S.orders||[]).find(o=>orderMatch(o,p));
 function orderText(o){
   const r=o.req,clay=r.clay&&CLAYS.find(c=>c.k===r.clay)?.name.toLowerCase(),shape=r.shape&&SHAPES.find(s=>s.k===r.shape)?.name.toLowerCase().replace('christmas','Christmas'),tech=r.tech&&TECHS.find(t=>t.k===r.tech)?.name.toLowerCase();
-  return `${r.q?'A Lovely (3★) or better pair of ':''}${clay?clay+' ':''}${shape?shape+' ':''}${r.build?BUILDW[r.build]:r.q?'earrings':'earrings'}${tech?` with the ${tech} technique`:''}`.replace(/^./,c=>c.toUpperCase());
+  return `${clay?clay+' ':''}${shape?shape+' ':''}${r.build?BUILDW[r.build]:'earrings'}${tech?` with the ${tech} technique`:''}`.replace(/^./,c=>c.toUpperCase());
 }
 /* promotions: post Zoomies on social media to pull in an order within seconds */
 const PROMO_MAX=3,PROMO_REFILL=4*3600*1000;
@@ -94,14 +94,14 @@ function promoHTML(){
 function ordersHTML(){
   const L=S.orders||[];
   if(!L.length)return`<h3>Orders</h3>${promoHTML()}<p class="note">${S.zoom.made?'No orders right now. New ones arrive every few hours.':'Bake your first batch and customers will start sending orders.'}</p>`;
-  return `<h3>Orders</h3>${promoHTML()}`+L.map(o=>{const h=Math.max(0,Math.round((o.until-Date.now())/HOUR));return`<div class="item order"><div class="it"><b>${esc(o.who)}</b><span>${orderText(o)}</span><small class="note">${h} h left</small></div><div class="cbtns"><em class="tag pay">+${o.pay}</em><button class="sm ghost" data-decline="${o.id}">Say no</button></div></div>`}).join('')+`<p class="note">When a pair matches an order, a "Give to…" button appears on it. If you can't make one, say no politely: customers whose orders run out without a word are disappointed.</p>`;
+  return `<h3>Orders</h3>${promoHTML()}`+L.map(o=>{const h=Math.max(0,Math.round((o.until-Date.now())/HOUR));return`<div class="item order"><div class="it"><b>${esc(o.who)}</b><span>${orderText(o)}</span><small class="note">${h} h left · better quality pays more</small></div><div class="cbtns"><em class="tag pay">+${orderRange(o)}</em><button class="sm ghost" data-decline="${o.id}">Say no</button></div></div>`}).join('')+`<p class="note">When a pair matches an order, a "Give to…" button appears on it. If you can't make one, say no politely: customers whose orders run out without a word are disappointed.</p>`;
 }
-const deliverBtn=p=>{const o=orderFor(p);return o?`<button class="sm deliver" data-deliver="${p.id}">Give to ${esc(o.who)} +${o.pay}</button>`:''};
+const deliverBtn=p=>{const o=orderFor(p);return o?`<button class="sm deliver" data-deliver="${p.id}">Give to ${esc(o.who)} +${orderPay(o,p)}</button>`:''};
 function deliver(pid){
   let p=S.zoom.reveal.find(x=>x.id===pid),from=S.zoom.reveal;if(!p){p=S.zoom.box.find(x=>x.id===pid);from=S.zoom.box}if(!p)return;
   const o=orderFor(p);if(!o)return;from.splice(from.indexOf(p),1);S.orders.splice(S.orders.indexOf(o),1);
   if(S.outfit.ear===p.id){S.outfit.ear='none';renderAnna()}
-  S.coins+=o.pay;S.zoom.xp+=10;S.story.sold=1;sfx('bonus');toast(`${o.who} loves them! +${o.pay} coins`);task('sell');hud();renderRoom();render();save();
+  const earned=orderPay(o,p);S.coins+=earned;S.zoom.xp+=10;S.story.sold=1;sfx('bonus');toast(`${o.who} loves them!${p.q>=2?' Such lovely work.':''} +${earned} coins`);task('sell');hud();renderRoom();render();save();
 }
 function declineOrder(id){const i=(S.orders||[]).findIndex(o=>o.id===id);if(i<0)return;const o=S.orders.splice(i,1)[0];sfx('away');toast(`You let ${o.who} know you can't make that one. ${o.who} says thanks for being honest!`);render();save()}
 function ordersTick(now){
@@ -135,7 +135,7 @@ const GIFTS={
   sock:{n:'missing sock',svg:'<path d="M-3 -6 h5 v6 q0 4 -4 4 h-3 q-2 0 -2 -2 q0 -2 2 -2 h2z" fill="#f4a3b2"/><path d="M-3 -6 h5 v2 h-5z" fill="#fff"/>'},
   coin:{n:'shiny coin',svg:'<circle r="3.4" fill="#e9c46a" stroke="#c9a24a" stroke-width=".7"/><path d="M-1 -1.6 v3.2" stroke="#fff6d6" stroke-width=".8"/>'},
   flower:{n:'flower from outside',svg:'<path d="M0 0 v5" stroke="#6fae7b" stroke-width=".8"/><g fill="#f6b3cf"><circle cx="0" cy="-2.4" r="1.6"/><circle cx="2.2" cy="-.6" r="1.6"/><circle cx="-2.2" cy="-.6" r="1.6"/><circle cx="1.4" cy="1.8" r="1.6"/><circle cx="-1.4" cy="1.8" r="1.6"/></g><circle r="1" fill="#f2c46d"/>'}};
-function renderGifts(){setHTML($('#giftsG'),(S.gifts||[]).map((g,i)=>`<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)})" data-hit="gift" data-i="${i}" class="hit gift">${GIFTS[g.k].svg}<circle r="9" fill="transparent"/></g>`).join(''))}
+function renderGifts(){setHTML($('#giftsG'),(S.gifts||[]).map((g,i)=>`<g transform="translate(${(+g.x||300).toFixed(1)} ${(+g.y||270).toFixed(1)})" data-hit="gift" data-i="${i}" class="hit"><g class="gift">${(GIFTS[g.k]||GIFTS.coin).svg}<circle r="9" fill="transparent"/></g></g>`).join(''))}
 function giftsTick(secs){
   if(S.story.stage!=='done')return;S.gifts??=[];if(S.gifts.length>=3)return;
   for(const c of S.cats){if(!c.lapFirst)continue;const a=A.get(c.id);if(!a||a.on||['drag','lap','tunnel','jump','fall'].includes(a.state))continue;

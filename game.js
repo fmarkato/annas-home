@@ -86,6 +86,10 @@ document.querySelector('#scene defs').insertAdjacentHTML('beforeend',catDefs());
   let s='';for(let j=0;j<46;j++)s+=`<circle cx="${rand(380,468).toFixed(1)}" cy="${rand(-66,122).toFixed(1)}" r="${rand(.6,1.4).toFixed(1)}"/>`;
   $('#snowfall').innerHTML=`<g class="snow">${s}</g><g class="snow" style="animation-delay:-4.5s">${s}</g>`;
 }
+/* falling snow over the garden: flakes repeat every 320px so the loop is seamless */
+{const mk=(n,r0,r1)=>{let a='';for(let j=0;j<n;j++){const x=rand(-260,940).toFixed(1),y=rand(-320,0),r=rand(r0,r1).toFixed(1);a+=`<circle cx="${x}" cy="${y.toFixed(1)}" r="${r}"/><circle cx="${x}" cy="${(y+320).toFixed(1)}" r="${r}"/>`}return a};
+ const el=document.getElementById('gSnow');if(el)el.innerHTML=`<g class="gsnow" opacity=".8">${mk(190,.7,1.5)}</g><g class="gsnow b">${mk(90,1.3,2.3)}</g>`}
+
 
 /* ---------- home styles ---------- */
 const WALLPAT={flowers:c=>`<g fill="${c}"><circle cx="7" cy="5.3" r="1.7"/><circle cx="7" cy="8.7" r="1.7"/><circle cx="5.3" cy="7" r="1.7"/><circle cx="8.7" cy="7" r="1.7"/><circle cx="21" cy="19.3" r="1.7"/><circle cx="21" cy="22.7" r="1.7"/><circle cx="19.3" cy="21" r="1.7"/><circle cx="22.7" cy="21" r="1.7"/></g><path d="M12 13 q2 -2 4 0 M2 25 q2 -2 4 0" stroke="${c}" stroke-width=".8" fill="none"/>`,
@@ -138,7 +142,7 @@ With lots of love, Phoebs
 
 PS: You can now call me when you want me to join you on the couch.`;
 /* ===== Title screen: shown every time the game opens ===== */
-const GAME_VERSION='v1.3 · Dec 8';
+const GAME_VERSION='v1.5 · Dec 8';
 let titleUp=false,titleMode='start';const titleQ=[];
 const afterTitle=fn=>{if(titleUp)titleQ.push(fn);else fn()};
 function titleInstallStep(){return S.story.stage==='intro'&&!isApp()&&!inFrame&&!(S.install&&S.install.done)&&(phoneKind()!=='desktop'||installEvt)}
@@ -186,6 +190,17 @@ function openInstall(auto){
   card.innerHTML=`<div class="letter-top">${icon}<h2 style="margin:10px 0 0">Play it like an app</h2></div>${body}<div class="choices">${btns}</div>`;
   modal.classList.add('open')}
 const installDue=now=>!titleUp&&!installShown&&!inFrame&&!isApp()&&!(S.install&&S.install.done)&&(S.story.stage==='mamosHome'||S.story.stage==='done')&&now-sessionStart>40000&&(phoneKind()!=='desktop'||installEvt);
+function openCare(){
+  S.care1={done:1,at:Date.now()};
+  const reg=CLAYS.filter(c=>!c.prem);for(const c of reg)S.zoom.clay[c.k]=(S.zoom.clay[c.k]||0)+2;
+  let n=0;for(let i=0;i<4;i++)n+=addStock();S.zoom.restockAt=Date.now()+restockGap();
+  S.coins+=60;hud();save();sfx('parcel');
+  card.innerHTML=`<div class="letter-top"><svg viewBox="0 0 80 60" width="96" height="72" aria-hidden="true"><rect x="10" y="20" width="60" height="34" rx="4" fill="#d9b48a" stroke="#a9825c" stroke-width="2"/><rect x="6" y="14" width="68" height="10" rx="3" fill="#e3c39a" stroke="#a9825c" stroke-width="2"/><rect x="36" y="14" width="8" height="40" fill="#e8798f"/><path d="M40 14c-6-10-16-6-12 0M40 14c6-10 16-6 12 0" fill="none" stroke="#e8798f" stroke-width="3" stroke-linecap="round"/></svg><h2 style="margin:8px 0 0">A little care package</h2></div>
+  <p class="note">The clay shop heard that some customers were asking for earrings that were far too fancy for a brand new workshop. Sorry about that! Orders now ask only for colours, shapes and techniques, and better pairs simply pay more.</p>
+  <p class="note">The paper snowflakes had also gone missing from the window. They're back now.</p>
+  <p class="note"><b>Inside the box:</b> 2 blocks of every clay colour, a full restock at the clay shop, and 60 coins.</p>
+  <div class="choices"><button class="choice" data-close="1">Thank you!</button></div>`;
+  modal.classList.add('open')}
 function openLetter(again){
   if(!again){S.letter.read=true;sfx('parcel');save()}
   const env='<svg viewBox="0 0 120 70" width="120" height="70"><rect x="8" y="8" width="104" height="58" rx="5" fill="#f3e3c7"/><path d="M8 13 L60 42 L112 13" fill="none" stroke="#d9c39f" stroke-width="2"/><path d="M60 46 c-7 -5 -9 -10 -5 -12 c2 -1 4 0 5 2 c1 -2 3 -3 5 -2 c4 2 2 7 -5 12z" fill="#e8798f"/></svg>';
@@ -965,7 +980,7 @@ function updateTime(){
   $('#clouds').style.display=phase==='night'?'none':'';
   $('#lampglow').classList.toggle('on',has('lamp'));$('#lamphole').style.display=has('lamp')?'':'none';
   {const ho=String({day:0,dusk:.3,night:.5}[phase]);document.querySelectorAll('.halo').forEach(h=>{if(h.style.opacity!==ho)h.style.opacity=ho})}
-  $('#snowfall').style.display=snowing?'':'none';
+  $('#snowfall').style.display=snowing?'':'none';{const gs=$('#gSnow');if(gs)gs.style.display=snowing?'':'none'}
   {const hA=(d.getHours()%12+d.getMinutes()/60)*30,mA=d.getMinutes()*6;document.querySelectorAll('.ch').forEach(e=>setA(e,'transform',`rotate(${hA} 236 64)`));document.querySelectorAll('.cm').forEach(e=>setA(e,'transform',`rotate(${mA} 236 64)`))}
   $('#clk').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 }
@@ -1039,6 +1054,7 @@ function act(a){
   else if(a==='t-bf'){bfInit();if(S.bf.here)bfLeave(true);S.bf.nextCall=0;S.bf.comingAt=Date.now()+2000;closeSheet();toast('He is on his way.')}
   else if(a==='skiptrack'){skipTrack();setTimeout(render,600)}
   else if(a==='phase'){previewPhase=previewPhase===null?'day':previewPhase==='day'?'dusk':previewPhase==='dusk'?'night':null;updateTime();render()}
+  else if(a==='gmenu'){gsel=null;openSheet('garden')}
   else if(a==='snow'){snowing=!snowing;snowNext=Date.now()+600000;updateTime();render()}
   else if(a==='t-clay'){let n=0;for(let i=0;i<4;i++)n+=addStock();S.zoom.restockAt=Date.now()+restockGap();toast(n?'A clay delivery just arrived at the shop.':'The clay shop shelves are already full.');render();save()}
   else if(a==='t-coins'){S.coins+=500;hud();render();save()}
@@ -1065,7 +1081,7 @@ function act(a){
   else if(a==='reset'){if(!resetArm){resetArm=true;render();return}resetting=true;try{localStorage.removeItem(KEY);sessionStorage.clear()}catch(e){}location.reload()}
 }
 document.querySelector('.actions').addEventListener('click',e=>{const b=e.target.closest('button');if(b)act(b.dataset.act)});
-$('#gback').addEventListener('click',()=>toggleGarden(false));
+$('#gback').addEventListener('click',()=>toggleGarden(false));$('#gmenu').addEventListener('click',()=>{gsel=null;openSheet('garden')});
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(tv)exitTV();else if(modal.classList.contains('open')&&!S.pending?.story)modal.classList.remove('open');else closeSheet()}});
 
 /* ---------- main tick ---------- */
@@ -1148,6 +1164,7 @@ function tick(){
     else if(S.story.stage==='done'&&S.daily!==dayKey())dailySurprise();
     else if(S.letter&&!S.letter.read&&now>=S.letter.at&&!tv&&!modal.classList.contains('open'))openLetter();
     else if(S.story.stage==='mamosHome'&&now>=S.story.namiAt&&(!S.letter||S.letter.read)){S.pending={story:'nami'};chime();updateNotice();save()}
+    else if(S.care1&&S.care1.due)openCare();
     else if(installDue(now))openInstall(true);
     else if(S.story.stage==='done'&&now>=S.nextEventAt)makeEvent();
   }
@@ -1171,6 +1188,8 @@ function tick(){
   if(S.projOn===false){S.projMode=0;delete S.projOn}
   S.wardrobe.hair.wavy=1;S.wardrobe.hcolor.ombre=1;if(!S.hairReal){S.hairReal=1;if(S.outfit.hair==='long'&&S.outfit.hcolor==='blonde'){S.outfit.hair='wavy';S.outfit.hcolor='ombre'}}
   S.zoom.batches??=(S.zoom.batch?[Object.assign(S.zoom.batch,{id:'b0'})]:[]);delete S.zoom.batch;{const nw=Date.now();for(const b of S.zoom.batches){b.secs??=300;if(b.start>nw){b.ready=nw+(b.ready-b.start);b.start=nw}b.start??=b.ready-b.secs*1000;b.used??=[...b.clays];b.bake??=b.secs>=20000?'long':b.secs>=3000?'medium':'quick';delete b.style;delete b.focus}restockTick(nw)}S.zoom.boxCap??=24;S.jar??=0;S.promo??={n:5,at:0};S.tasks??={};S.orders??=[];S.gifts??=[];S.furn.jar??={v:'small'};(S.fown.jar??={}).small=1;
+  for(const o of S.orders||[])if(o.req&&o.req.q)delete o.req.q;
+  if(!S.care1)S.care1=S.story.stage!=='intro'?{due:1}:{done:1};
   S.v=6;S.furn.litter1??={v:'tray',x:470,y:291};S.furn.bowl??={v:'bowl',x:214,y:286};(S.fown.bowl??={}).bowl=1;
   const away=Math.min(14*86400,(Date.now()-S.lastSeen)/1000);
   for(const c of S.cats){c.energy??=70;c.fun??=60;c.lit??=0;c.bond??=10;c.traits??=[];c.pets??=1;if(c.id==='nami'&&c.coat==='tux')c.coat='nami';c.size??=(c.id==='mamos'?1.12:c.id==='nami'?.86:+rand(.88,1.1).toFixed(2))}

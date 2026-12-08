@@ -195,6 +195,7 @@ body.titling .hud,body.titling .actions,body.titling .notice,body.titling .arrba
 .bulb{animation:tw 2.4s ease-in-out infinite alternate}.bulb:nth-child(even){animation-delay:1.2s}@keyframes tw{to{opacity:.6}}
 .halo{transition:opacity 2s}
 .drift{animation:drift 70s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(38px)}}
+.gback.gmenu{left:calc(env(safe-area-inset-left) + 148px)}.gsnow{animation:gsnow 16s linear infinite}.gsnow.b{animation-duration:10s}@keyframes gsnow{from{transform:translateY(0)}to{transform:translateY(320px)}}
 .snow{animation:snow 9s linear infinite}@keyframes snow{from{transform:translateY(-100px)}to{transform:translateY(0)}}
 .twinkle{animation:tw 3s ease-in-out infinite alternate}
 .swing{transform-origin:530px 153px;animation:swing 3s ease-in-out infinite}@keyframes swing{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
@@ -542,9 +543,9 @@ button:disabled,.sm.off{opacity:.42;filter:grayscale(.5);cursor:not-allowed;box-
   <rect id="lampglow" x="-1200" y="-1200" width="2940" height="2700" fill="url(#lampG)" pointer-events="none"/>
   <g id="f-lights" pointer-events="none"></g>
   <g id="fx" pointer-events="none"></g>
-  <g id="gardenG" style="display:none"><g id="gBg"></g><g id="gDyn"></g></g>
+  <g id="gardenG" style="display:none"><g id="gBg"></g><g id="gDyn"></g><g id="gSnow" fill="#fff" pointer-events="none"></g></g>
   </svg>
-  <button id="gback" class="gback" data-act="garden" hidden>← Back inside</button>
+  <button id="gback" class="gback" data-act="garden" hidden>← Back inside</button><button id="gmenu" class="gback gmenu" data-act="gmenu" hidden>🌱 Garden menu</button>
   <div id="arrbar" class="arrbar" hidden><span>Drag things to move them</span><button data-act="arrange-done" id="arrdone">Done</button></div>
   <button id="notice" class="notice" hidden>Knock knock! Someone's at the door</button>
   <div class="tvui">
@@ -571,8 +572,8 @@ button:disabled,.sm.off{opacity:.42;filter:grayscale(.5);cursor:not-allowed;box-
 <div class="modal" id="modal"><div class="card" id="card"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=20261208h"></script>
-<script src="art.js?v=20261208h"></script>
-<script src="anna.js?v=20261208h"></script><script src="sound.js?v=20261208h"></script><script src="room.js?v=20261208h"></script><script src="economy.js?v=20261208h"></script><script src="music.js?v=20261208h"></script><script src="outdoor.js?v=20261208h"></script><script src="garden.js?v=20261208h"></script><script src="logo.js?v=20261208h"></script><script src="game.js?v=20261208h"></script>
+<script src="data.js?v=20261208j"></script>
+<script src="art.js?v=20261208j"></script>
+<script src="anna.js?v=20261208j"></script><script src="sound.js?v=20261208j"></script><script src="room.js?v=20261208j"></script><script src="economy.js?v=20261208j"></script><script src="music.js?v=20261208j"></script><script src="outdoor.js?v=20261208j"></script><script src="garden.js?v=20261208j"></script><script src="logo.js?v=20261208j"></script><script src="game.js?v=20261208j"></script>
 </body>
 </html>

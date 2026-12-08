@@ -18,7 +18,7 @@ function toggleGarden(on){
   on=on==null?!inGarden:on;if(on===inGarden)return;
   if(on&&!gardenOpen())return toast('Settle in with the cats first. The garden can wait a little.');
   if(arranging)stopArrange();closeSheet();
-  inGarden=on;$('#gardenG').style.display=on?'':'none';$('#gback').hidden=!on;
+  inGarden=on;$('#gardenG').style.display=on?'':'none';$('#gback').hidden=!on;$('#gmenu').hidden=!on;
   document.querySelector('.act[data-act="garden"]')?.classList.toggle('on',on);document.body.classList.toggle('ingarden',on);
   sfx('whoosh');if(canPan){if(on){toggleGarden.px=panX;panX=330-fitVB[2]/2}else if(toggleGarden.px!=null)panX=toggleGarden.px;fit()}
   if(on){renderGarden(true);tip('garden','Your garden! Plant catnip and pansies in the planter, and leave food in the dish for visiting strays.')}
@@ -76,7 +76,7 @@ function giveCatnip(id){
 /* ---------- taps ---------- */
 function gardenTap(k,h){
   const G=gInit(),now=Date.now();
-  if(k==='gplot'){const i=+h.dataset.i,pl=G.plots[i];if(!pl){gsel=i;openSheet('garden')}else if(now>=pl.ready)harvest(i);else toast(`${PLANTS[pl.k].name}: ready in ${fmtDur((pl.ready-now)/1000)}.`)}
+  if(k==='gplot'){const i=+h.dataset.i,pl=G.plots[i];if(!pl){gsel=i;openSheet('garden')}else if(now>=pl.ready)harvest(i);else{gsel=null;openSheet('garden')}}
   else if(k==='gdish')fillDish();
   else if(k==='gstray'){const v=G.visitor;if(!v)return;if(v.ready)return meetVisitor();
     if(v.nap)return toast(`The ${lab(v.cat)} cat is curled up asleep in the cat house. It isn't hungry right now, it just wanted somewhere cosy.`);
@@ -198,3 +198,4 @@ function gardenSheetHTML(){
   h+=`<h3>Visitors</h3><p class="note">${v?(v.ready?`The ${lab(v.cat)} cat is waiting in the garden. Tap it to say hello!`:`A ${lab(v.cat)} cat has been visiting. It ate your food ${v.fed} of ${VISIT_NEED} times.`):'No visitors right now. Strays sometimes turn up and shelter in the cat house.'} The food dish ${G.dish?'has food in it.':'is empty.'}</p>${G.dish?'':'<button class="sm" data-act="gdish">Fill the food dish (1 meal)</button>'}`;
   return h;
 }
+
