@@ -96,9 +96,12 @@ function ensurePlayer(){if(player||!ac)return;player=new Audio();player.preload=
 function primePlayer(){if(!ac)return;ensurePlayer();if(player&&!player.dataset.primed&&player.paused){player.dataset.primed=1;player.muted=true;player.play().then(()=>{player.pause();player.muted=false}).catch(()=>{player.muted=false})}}
 function fileFade(v,secs){if(!fileGain)return;const t=ac.currentTime;fileGain.gain.cancelScheduledValues(t);fileGain.gain.setValueAtTime(fileGain.gain.value,t);fileGain.gain.linearRampToValueAtTime(v,t+secs)}
 function stopFile(secs=.4){if(!player)return;fileFade(0,secs);player.onended=null;const p=player;clearTimeout(stopFile.t);stopFile.t=setTimeout(()=>{if(!curSt||!curSt.list)p.pause()},secs*1000+80)}
+let musicFlat=false; /* songs may sit in music/<station>/ or loose next to index.html */
 function playFile(st){
   ensurePlayer();curTrack=nextTrack(st.list);clearTimeout(stopFile.t);
-  player.onended=()=>{if(curSt===st){playFile(st);showSong()}};player.src=`music/${st.list}/${curTrack[0]}.mp3`;player.muted=false;
+  player.onended=()=>{if(curSt===st){playFile(st);showSong()}};const nm=curTrack[0],paths=musicFlat?[`${nm}.mp3`,`music/${st.list}/${nm}.mp3`]:[`music/${st.list}/${nm}.mp3`,`${nm}.mp3`];let pi=0;
+  player.onerror=()=>{if(curSt!==st||++pi>=paths.length)return;musicFlat=!musicFlat;player.src=paths[pi];player.play().catch(()=>{})};
+  player.src=paths[0];player.muted=false;
   fileFade(1,.6);player.play().catch(()=>{});
 }
 function playStation(st){
