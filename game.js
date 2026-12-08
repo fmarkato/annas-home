@@ -138,7 +138,7 @@ With lots of love, Phoebs
 
 PS: You can now call me when you want me to join you on the couch.`;
 /* ===== Title screen: shown every time the game opens ===== */
-const GAME_VERSION='v1.2 · Dec 8';
+const GAME_VERSION='v1.3 · Dec 8';
 let titleUp=false,titleMode='start';const titleQ=[];
 const afterTitle=fn=>{if(titleUp)titleQ.push(fn);else fn()};
 function titleInstallStep(){return S.story.stage==='intro'&&!isApp()&&!inFrame&&!(S.install&&S.install.done)&&(phoneKind()!=='desktop'||installEvt)}
@@ -959,7 +959,7 @@ function updateTime(){
   phase=previewPhase||(h>=7&&h<16.5?'day':(h>=16.5&&h<19)||(h>=6&&h<7)?'dusk':'night');
   const sky={day:['#9fcfee','#e6f3fa'],dusk:['#7d6fb0','#f4b38f'],night:['#141a3d','#353a72']}[phase];
   setA($('#sk1'),'stop-color',sky[0]);setA($('#sk2'),'stop-color',sky[1]);
-  setA($('#tint'),'opacity',{day:0,dusk:.22,night:.5}[phase]);setA($('#tint'),'fill',phase==='night'?'#0d0b2a':'#4a2f62');
+  setA($('#tint'),'opacity',{day:0,dusk:.22,night:1}[phase]);setA($('#tint'),'fill',phase==='night'?'#b6b3ef':'#4a2f62');
   const sc=$('#scene');if(!sc.classList.contains(phase)){sc.classList.remove('day','dusk','night');sc.classList.add(phase)}
   $('#sun').style.display=phase==='day'?'':'none';$('#moon').style.display=$('#stars').style.display=phase==='night'?'':'none';
   $('#clouds').style.display=phase==='night'?'none':'';
