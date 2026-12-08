@@ -2,9 +2,9 @@
 const COAT={
   ginger:{label:'ginger',b:'#ef9f55',l:'#f9c78e',d:'#cf7a35',ch:'#fbe3c4',mz:'#fbe8cf',st:'#c8682a',i:['#b6dd7c','#5f9b3b'],p:'tabby'},
   grey:{label:'grey',b:'#a3abb5',l:'#c8ced5',d:'#7b838e',ch:'#dfe3e8',mz:'#e6e9ed',i:['#f6d36a','#cf8f27'],p:'solid'},
-  mamos:{label:'grey tabby',b:'#94918b',l:'#bdbab3',d:'#67645e',ch:'#e7e3dc',mz:'#efece6',st:'#46433e',br:'#a87b58',i:['#d9d97a','#8a9a3a'],p:'tabby'},
+  mamos:{label:'grey tabby',b:'#94918b',l:'#bdbab3',d:'#67645e',ch:'#e7e3dc',mz:'#efece6',st:'#46433e',br:'#a87b58',i:['#b5df86','#4f8f3a'],p:'tabby'},
   black:{label:'black',b:'#3b3641',l:'#5d5666',d:'#25212b',ch:'#3b3641',mz:'#4c4653',i:['#f3d46d','#c8982d'],p:'solid',dark:1},
-  nami:{label:'black and white',b:'#3b3641',l:'#5d5666',d:'#25212b',ch:'#fbf8f3',mz:'#fbf8f3',i:['#c2e37e','#6e9e3a'],p:'tux',dark:1,face:'mask',paws:{near:'#fbf8f3',far:'#fbf8f3',back:'#fbf8f3'},legW:'far',tip:'#fbf8f3'},
+  nami:{label:'black and white',b:'#3b3641',l:'#5d5666',d:'#25212b',ch:'#fbf8f3',mz:'#fbf8f3',i:['#f5d45a','#c98f22'],p:'tux',dark:1,face:'mask',paws:{near:'#fbf8f3',far:'#fbf8f3',back:'#fbf8f3'},legW:'far',tip:'#fbf8f3'},
   tux:{label:'black and white',b:'#3b3641',l:'#5d5666',d:'#25212b',ch:'#fbf8f3',mz:'#fbf8f3',i:['#c2e37e','#6e9e3a'],p:'tux',dark:1},
   calico:{label:'calico',b:'#fbf6ef',l:'#ffffff',d:'#e0d6c9',ch:'#fffdf9',mz:'#fffdf9',i:['#b6dd7c','#5f9b3b'],p:'calico'},
   tabby:{label:'brown tabby',b:'#b48a63',l:'#d8b48e',d:'#8a6446',ch:'#e9d6bf',mz:'#efe1cf',st:'#6d4b32',i:['#c8e07e','#7f9a3a'],p:'tabby'},
