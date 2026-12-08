@@ -137,6 +137,54 @@ This game is a little gift made for you. I know it took a bit longer than I thou
 With lots of love, Phoebs
 
 PS: You can now call me when you want me to join you on the couch.`;
+/* ===== Title screen: shown every time the game opens ===== */
+let titleUp=false,titleMode='start';const titleQ=[];
+const afterTitle=fn=>{if(titleUp)titleQ.push(fn);else fn()};
+function titleInstallStep(){return S.story.stage==='intro'&&!isApp()&&!inFrame&&!(S.install&&S.install.done)&&(phoneKind()!=='desktop'||installEvt)}
+function renderTitle(){const el=$('#title');if(!el)return;const fresh=S.story.stage==='intro';
+  let mid;
+  if(titleMode==='install')mid=`<div class="tcard"><b>Before you begin</b><p>Put the game on your home screen, so your cats are always waiting in the same place. It opens full screen, like a real app.</p><ol class="isteps">${installSteps(phoneKind()).map(x=>`<li>${x}</li>`).join('')}</ol>${installEvt?'<button class="tbtn" data-t="install">Install now</button>':''}<button class="tlink" data-t="browser">Play in the browser anyway</button></div>`;
+  else mid=`<button class="tbtn" data-t="go">${fresh?'Start':'Tap to continue'}</button>`;
+  el.innerHTML=`<div class="tinner"><div class="tlogo">${LOGO_SVG}</div>${mid}</div><div class="tlinks"><button class="tlink" data-t="load">Load a save</button><span>·</span><button class="tlink" data-t="app">Play it like an app</button></div>`}
+function showTitle(){const el=document.createElement('div');el.id='title';el.className='title';document.body.appendChild(el);document.body.classList.add('titling');titleUp=true;titleMode=titleInstallStep()?'install':'start';renderTitle();
+  el.addEventListener('click',e=>{const b=e.target.closest('button'),t=b&&b.dataset.t;
+    if(t==='load'){openSheet('backup');return}
+    if(t==='app'){openInstall(false);return}
+    if(t==='browser'){titleMode='start';renderTitle();return}
+    if(t==='install'){if(installEvt){const ev2=installEvt;installEvt=null;ev2.prompt();ev2.userChoice.then(r=>{if(r&&r.outcome==='accepted'){S.install={done:1};save()}renderTitle()}).catch(()=>{})}return}
+    if(titleMode==='start'&&(t==='go'||!b))hideTitle()})}
+function hideTitle(){const el=$('#title');if(!el||!titleUp)return;titleUp=false;try{audioInit();primePlayer();if(S.music&&!mTimer)startMusic()}catch(e){}sfx&&sfx('pop');el.classList.add('out');document.body.classList.remove('titling');setTimeout(()=>el.remove(),600);
+  const q=titleQ.splice(0);q.forEach((f,i)=>setTimeout(f,350+i*50))}
+/* ===== Play it like an app: install help ===== */
+let installEvt=null,installShown=false;const sessionStart=Date.now();
+const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
+const isApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}};
+function phoneKind(){const u=navigator.userAgent||'';
+  if(/FBAN|FBAV|Instagram|Messenger|Line\/|MicroMessenger|Snapchat|TikTok|; wv\)/.test(u))return 'inapp';
+  if(/iPad|iPhone|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return /CriOS|FxiOS|EdgiOS/.test(u)?'iosother':'ios';
+  if(/Android/.test(u))return /SamsungBrowser/.test(u)?'samsung':'android';
+  return 'desktop'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(view==='more')render();if(titleUp){if(titleMode==='start'&&titleInstallStep()&&S.story.stage==='intro')titleMode='install';renderTitle()}});
+addEventListener('appinstalled',()=>{installEvt=null;S.install={done:1};save();toast('Installed! Open it from the new icon on your home screen.')});
+function installSteps(k){
+  const share='<svg viewBox="0 0 20 20" width="16" height="16" style="vertical-align:-3px"><path d="M10 2v11M6 6l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 9H4v9h12V9h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  if(k==='ios')return ['Tap the <b>Share</b> button '+share+' at the bottom (or top) of Safari.','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>. The game\'s icon appears on your home screen.'];
+  if(k==='iosother')return ['Tap the <b>Share</b> button '+share+' in your browser.','Tap <b>Add to Home Screen</b>. If you can\'t find it, open this page in <b>Safari</b> and do it there.','Tap <b>Add</b>.'];
+  if(k==='samsung')return ['Tap the <b>☰</b> menu at the bottom.','Choose <b>Add page to</b>, then <b>Home screen</b>.','Confirm. The game\'s icon appears on your home screen.'];
+  if(k==='android')return ['Tap the <b>⋮</b> menu at the top right of Chrome.','Tap <b>Install app</b> or <b>Add to Home screen</b>.','Confirm. The game\'s icon appears on your home screen.'];
+  if(k==='inapp')return ['This page is open inside another app, which can\'t install games and may not keep your progress.','Tap that app\'s <b>⋯</b> menu and choose <b>Open in browser</b> (Chrome or Safari).','Then come back here and follow the steps for your phone.'];
+  return ['In Chrome or Edge, look for the <b>install</b> icon at the right end of the address bar, or open the <b>⋮</b> menu.','Choose <b>Install</b> (in Chrome it may be under <b>Cast, save and share</b>).','The game opens in its own window and gets an icon.']}
+function openInstall(auto){
+  installShown=true;const k=phoneKind(),app=isApp();
+  const icon='<img src="apple-touch-icon.png" alt="" width="72" height="72" style="border-radius:18px;box-shadow:0 4px 12px rgba(0,0,0,.15)">';
+  let body;
+  if(app)body=`<p class="note">You're already playing the app version. Lovely!</p>`;
+  else if(inFrame)body=`<p class="note">This preview can't be installed. Open the game's own link in Chrome or Safari, then use <b>Play it like an app</b> there.</p>`;
+  else body=`<p class="note">Add the game to your home screen. It opens full screen, like a real app, and your cats are always waiting in the same place.</p><ol class="isteps">${installSteps(k).map(x=>`<li>${x}</li>`).join('')}</ol>`;
+  const btns=(!app&&installEvt?`<button class="choice" data-install="go">Install now</button>`:'')+(auto&&!app?`<button class="choice ghost" data-install="later">Maybe later</button><button class="choice ghost" data-install="never">Don't show again</button>`:`<button class="choice" data-install="never">${app?'Close':'Got it'}</button>`);
+  card.innerHTML=`<div class="letter-top">${icon}<h2 style="margin:10px 0 0">Play it like an app</h2></div>${body}<div class="choices">${btns}</div>`;
+  modal.classList.add('open')}
+const installDue=now=>!titleUp&&!installShown&&!inFrame&&!isApp()&&!(S.install&&S.install.done)&&(S.story.stage==='mamosHome'||S.story.stage==='done')&&now-sessionStart>40000&&(phoneKind()!=='desktop'||installEvt);
 function openLetter(again){
   if(!again){S.letter.read=true;sfx('parcel');save()}
   const env='<svg viewBox="0 0 120 70" width="120" height="70"><rect x="8" y="8" width="104" height="58" rx="5" fill="#f3e3c7"/><path d="M8 13 L60 42 L112 13" fill="none" stroke="#d9c39f" stroke-width="2"/><path d="M60 46 c-7 -5 -9 -10 -5 -12 c2 -1 4 0 5 2 c1 -2 3 -3 5 -2 c4 2 2 7 -5 12z" fill="#e8798f"/></svg>';
@@ -710,6 +758,7 @@ function render(){
     <div class="item"><div class="it"><b>Secret codes</b><span>Heard a secret word? Type it here.</span><form class="coderow" onsubmit="event.preventDefault();enterCode()"><input id="codein" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="Type a code…"><button class="sm" type="submit">Enter</button></form></div></div>
     ${showDev()?`<h3>Testing tools</h3><p class="note">For checking things quickly before the big day. We'll hide these in the gift version.</p>
     <div class="row2 wrap"><button class="sm ghost" data-act="t-coins">+500 coins</button><button class="sm ghost" data-act="t-ring">Ring the doorbell</button><button class="sm ghost" data-act="t-bake">Finish baking</button><button class="sm ghost" data-act="t-parcel">Deliver parcels now</button><button class="sm ghost" data-act="t-nami">Bring Nami's story now</button><button class="sm ghost" data-act="t-dirty">Dirty the litter</button><button class="sm ghost" data-act="t-potty">Cats need the litter box</button><button class="sm ghost" data-act="t-play">Make everyone playful</button><button class="sm ghost" data-act="t-groom">Mamos grooms Nami</button><button class="sm ghost" data-act="t-fight">Play fight</button><button class="sm ghost" data-act="t-bonus">Christmas bonus now</button><button class="sm ghost" data-act="t-daily">Daily surprise now</button><button class="sm ghost" data-act="t-order">New order now</button><button class="sm ghost" data-act="t-gift">Cat gift now</button><button class="sm ghost" data-act="t-jar">Fill the coin jar</button><button class="sm ghost" data-act="t-out">A cat wants to go out</button><button class="sm ghost" data-act="t-gvisit">Garden visitor now</button><button class="sm ghost" data-act="t-grow">Garden plants ready</button><button class="sm ghost" data-act="t-clay">Clay delivery now</button><button class="sm ghost" data-act="t-bf">He comes over now</button><button class="sm ghost" data-act="t-back">Outside cats come back</button><button class="sm ghost" data-act="t-income">Passive income: ${INCOME[S.incomeMode||0][0]}</button></div>`:''}
+    <div class="item"><div class="it"><b>Play it like an app</b><span>${isApp()?'You\'re playing the app version.':'Put the game on your home screen, full screen like a real app.'}</span></div><button class="sm" data-act="install">${installEvt&&!isApp()?'Install':'How'}</button></div>
     <div class="item"><div class="it"><b>Save backup</b><span>Copy your progress, or load it back on a new link or device.</span></div><button class="sm" data-view="backup">Open</button></div>
     <div class="item"><div class="it"><b>Start over</b><span>Erases this save and replays the story from the start.</span></div><button class="sm" data-act="reset" style="background:${resetArm?'#c95d74':'var(--line)'};color:${resetArm?'#fff':'var(--ink)'}">${resetArm?'Tap again':'Reset'}</button></div>`;
   }else if(view==='backup'){
@@ -870,6 +919,8 @@ function encounterChoice(k){
 card.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset,ev=S.pending;
   if(d.close){modal.classList.remove('open');return}
+  if(d.install){if(d.install==='go'&&installEvt){const ev2=installEvt;installEvt=null;modal.classList.remove('open');ev2.prompt();ev2.userChoice.then(r=>{if(r&&r.outcome==='accepted'){S.install={done:1};save()}}).catch(()=>{});return}
+    if(d.install==='never'){S.install={done:1};save()}modal.classList.remove('open');return}
   if(d.intro){S.story.stage='mamos';S.pending={story:'mamos'};save();return openStory('mamos')}
   if(d.story!=null)return storyChoice(+d.story);
   if(d.ev==='later'){S.returning.push({cat:ev.cat,type:ev.type,tries:ev.tries,at:Date.now()+rand(3,6)*HOUR});return done()}
@@ -1004,6 +1055,7 @@ function act(a){
       if(a==='bk-file'){try{const d=new Date(),n=`annas-home-save-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.txt`,url=URL.createObjectURL(new Blob([c],{type:'text/plain'})),l=document.createElement('a');l.href=url;l.download=n;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Backup file saved. If nothing downloaded, copy the code instead.')}catch(e){toast('Couldn\'t download here. Copy the code instead.')}return}
       const sel=()=>{const o=$('#bkout');if(o){o.focus();o.select()}};
       if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(()=>{sel();toast('Backup code copied. Keep it somewhere safe, like a note or an email to yourself.')},()=>{sel();toast('Here\'s your code. Select it all and copy it.')});else{sel();toast('Here\'s your code. Select it all and copy it.')}})}
+  else if(a==='install'){if(installEvt&&!isApp()){const ev2=installEvt;installEvt=null;ev2.prompt();ev2.userChoice.then(r=>{if(r&&r.outcome==='accepted'){S.install={done:1};save()}render()}).catch(()=>{})}else openInstall(false)}
   else if(a==='bk-pick'){const f=$('#bkfile');if(f)f.click()}
   else if(a==='bk-load'){const i=$('#bkin'),t=i?i.value:'';if(!t.trim())return toast('Paste a backup code first.');
     readBackup(t).then(o=>{if(!bkArm){bkArm=true;render();const j=$('#bkin');if(j)j.value=t;toast('This will replace the progress here. Tap again to load it.');return}
@@ -1090,11 +1142,12 @@ function tick(){
   const due=S.pens.orders.filter(o=>o.at<=now);if(due.length){S.pens.orders=S.pens.orders.filter(o=>o.at>now);S.pens.parcels+=due.length;renderRoom();sfx('parcel');if(!tv&&!sheet.classList.contains('open'))panTo(PARCEL_POS.x);toast('A parcel arrived! Tap it to unbox your pen.')}
   for(const b of S.zoom.batches)if(now>=b.ready&&!b.told){b.told=1;renderRoom();sfx('ding');toast('Your Zoomies are ready! Tap the craft table.')}
   restockTick(now);if(view==='zoomies')for(const b of S.zoom.batches){const el=document.querySelector(`[data-ovenleft="${b.id}"]`);if(!el)continue;if(now<b.ready)el.textContent=ovenLeftText(b,now);else if(!b.shown){b.shown=1;render()}}
-  if(!S.pending&&!tv&&!modal.classList.contains('open')){
+  if(!S.pending&&!tv&&!titleUp&&!modal.classList.contains('open')){
     if(S.story.stage==='done'&&!S.story.bonus&&S.story.bonusAt&&(now>=S.story.bonusAt||S.story.sold))showBonus();
     else if(S.story.stage==='done'&&S.daily!==dayKey())dailySurprise();
     else if(S.letter&&!S.letter.read&&now>=S.letter.at&&!tv&&!modal.classList.contains('open'))openLetter();
     else if(S.story.stage==='mamosHome'&&now>=S.story.namiAt&&(!S.letter||S.letter.read)){S.pending={story:'nami'};chime();updateNotice();save()}
+    else if(installDue(now))openInstall(true);
     else if(S.story.stage==='done'&&now>=S.nextEventAt)makeEvent();
   }
   hud();if(++ticks%5===0)save();if(ticks%20===0)updateTime();else if(tv){const d=new Date();$('#clk').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
@@ -1120,15 +1173,16 @@ function tick(){
   S.v=6;S.furn.litter1??={v:'tray',x:470,y:291};S.furn.bowl??={v:'bowl',x:214,y:286};(S.fown.bowl??={}).bowl=1;
   const away=Math.min(14*86400,(Date.now()-S.lastSeen)/1000);
   for(const c of S.cats){c.energy??=70;c.fun??=60;c.lit??=0;c.bond??=10;c.traits??=[];c.pets??=1;if(c.id==='nami'&&c.coat==='tux')c.coat='nami';c.size??=(c.id==='mamos'?1.12:c.id==='nami'?.86:+rand(.88,1.1).toFixed(2))}
-  if(S.cats.length&&away>60){awayNote(simulate(away,true));const nw=Date.now();for(const c of S.cats){if(c.outside)continue;if(c.need)delete c.need.out;const out=(c.traits||[]).includes('outgoing');if(c.outNext==null||c.outNext<nw+5*MIN)c.outNext=nw+(out?rand(10,40):rand(60,180))*MIN}if(S.jar>=1)setTimeout(()=>toast(`The coin jar on the mantel has ${Math.floor(S.jar)} coins waiting. Tap it!`),600)}
+  if(S.cats.length&&away>60){{const r=simulate(away,true);afterTitle(()=>awayNote(r))}const nw=Date.now();for(const c of S.cats){if(c.outside)continue;if(c.need)delete c.need.out;const out=(c.traits||[]).includes('outgoing');if(c.outNext==null||c.outNext<nw+5*MIN)c.outNext=nw+(out?rand(10,40):rand(60,180))*MIN}if(S.jar>=1)setTimeout(()=>toast(`The coin jar on the mantel has ${Math.floor(S.jar)} coins waiting. Tap it!`),600)}
   $('#ball').innerHTML=BALL;drawBall();
   $('#taskchip').addEventListener('click',()=>openSheet('tasks'));
   if(!['claude','lofi','jazz'].includes(S.station)){S.ctrack=CTRACKS.some(t=>t.k===S.station)?S.station:'room';S.station='claude'}
   if(!S.letter&&S.story.stage!=='intro'&&S.story.stage!=='mamos')S.letter={at:Date.now()+60000};
   gInit();bfInit();bfInitSpot();initRoomArt();syncLitter();renderAnna();syncActors();for(const c of S.cats)if(c.outside){const a=A.get(c.id);if(away>60){letIn(c,true,true)}else if(a){goneOut(a);renderWinCat()}}
-  renderRoom();hud();updateNotice();fit();setTimeout(fit,300);if(innerHeight>innerWidth)tip('pan','Swipe the room left and right to look around.');
-  if(S.story.stage==='intro')setTimeout(intro,700);
-  else if(S.pending&&S.pending.story==='mamos')setTimeout(()=>openStory('mamos'),700);
+  renderRoom();hud();updateNotice();fit();setTimeout(fit,300);showTitle();
+  afterTitle(()=>{if(innerHeight>innerWidth)tip('pan','Swipe the room left and right to look around.')});
+  if(S.story.stage==='intro')afterTitle(()=>setTimeout(intro,400));
+  else if(S.pending&&S.pending.story==='mamos')afterTitle(()=>setTimeout(()=>openStory('mamos'),400));
   setInterval(tick,1000);requestAnimationFrame(frame);
   addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(tv)keepAwake()});addEventListener('pagehide',save);
 }
