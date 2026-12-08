@@ -138,6 +138,7 @@ With lots of love, Phoebs
 
 PS: You can now call me when you want me to join you on the couch.`;
 /* ===== Title screen: shown every time the game opens ===== */
+const GAME_VERSION='v1.1 · Dec 8';
 let titleUp=false,titleMode='start';const titleQ=[];
 const afterTitle=fn=>{if(titleUp)titleQ.push(fn);else fn()};
 function titleInstallStep(){return S.story.stage==='intro'&&!isApp()&&!inFrame&&!(S.install&&S.install.done)&&(phoneKind()!=='desktop'||installEvt)}
@@ -145,7 +146,7 @@ function renderTitle(){const el=$('#title');if(!el)return;const fresh=S.story.st
   let mid;
   if(titleMode==='install')mid=`<div class="tcard"><b>Before you begin</b><p>Put the game on your home screen, so your cats are always waiting in the same place. It opens full screen, like a real app.</p><ol class="isteps">${installSteps(phoneKind()).map(x=>`<li>${x}</li>`).join('')}</ol>${installEvt?'<button class="tbtn" data-t="install">Install now</button>':''}<button class="tlink" data-t="browser">Play in the browser anyway</button></div>`;
   else mid=`<button class="tbtn" data-t="go">${fresh?'Start':'Tap to continue'}</button>`;
-  el.innerHTML=`<div class="tinner"><div class="tlogo">${LOGO_SVG}</div>${mid}</div><div class="tlinks"><button class="tlink" data-t="load">Load a save</button><span>·</span><button class="tlink" data-t="app">Play it like an app</button></div>`}
+  el.innerHTML=`<div class="tinner"><div class="tlogo">${LOGO_SVG}</div>${mid}</div><div class="tlinks"><button class="tlink" data-t="load">Load a save</button><span>·</span><button class="tlink" data-t="app">Play it like an app</button></div><div class="tver">${GAME_VERSION}</div>`}
 function showTitle(){const el=document.createElement('div');el.id='title';el.className='title';document.body.appendChild(el);document.body.classList.add('titling');titleUp=true;titleMode=titleInstallStep()?'install':'start';renderTitle();
   el.addEventListener('click',e=>{const b=e.target.closest('button'),t=b&&b.dataset.t;
     if(t==='load'){openSheet('backup');return}
@@ -760,7 +761,7 @@ function render(){
     <div class="row2 wrap"><button class="sm ghost" data-act="t-coins">+500 coins</button><button class="sm ghost" data-act="t-ring">Ring the doorbell</button><button class="sm ghost" data-act="t-bake">Finish baking</button><button class="sm ghost" data-act="t-parcel">Deliver parcels now</button><button class="sm ghost" data-act="t-nami">Bring Nami's story now</button><button class="sm ghost" data-act="t-dirty">Dirty the litter</button><button class="sm ghost" data-act="t-potty">Cats need the litter box</button><button class="sm ghost" data-act="t-play">Make everyone playful</button><button class="sm ghost" data-act="t-groom">Mamos grooms Nami</button><button class="sm ghost" data-act="t-fight">Play fight</button><button class="sm ghost" data-act="t-bonus">Christmas bonus now</button><button class="sm ghost" data-act="t-daily">Daily surprise now</button><button class="sm ghost" data-act="t-order">New order now</button><button class="sm ghost" data-act="t-gift">Cat gift now</button><button class="sm ghost" data-act="t-jar">Fill the coin jar</button><button class="sm ghost" data-act="t-out">A cat wants to go out</button><button class="sm ghost" data-act="t-gvisit">Garden visitor now</button><button class="sm ghost" data-act="t-grow">Garden plants ready</button><button class="sm ghost" data-act="t-clay">Clay delivery now</button><button class="sm ghost" data-act="t-bf">He comes over now</button><button class="sm ghost" data-act="t-back">Outside cats come back</button><button class="sm ghost" data-act="t-income">Passive income: ${INCOME[S.incomeMode||0][0]}</button></div>`:''}
     <div class="item"><div class="it"><b>Play it like an app</b><span>${isApp()?'You\'re playing the app version.':'Put the game on your home screen, full screen like a real app.'}</span></div><button class="sm" data-act="install">${installEvt&&!isApp()?'Install':'How'}</button></div>
     <div class="item"><div class="it"><b>Save backup</b><span>Copy your progress, or load it back on a new link or device.</span></div><button class="sm" data-view="backup">Open</button></div>
-    <div class="item"><div class="it"><b>Start over</b><span>Erases this save and replays the story from the start.</span></div><button class="sm" data-act="reset" style="background:${resetArm?'#c95d74':'var(--line)'};color:${resetArm?'#fff':'var(--ink)'}">${resetArm?'Tap again':'Reset'}</button></div>`;
+    <div class="item"><div class="it"><b>Start over</b><span>Erases this save and replays the story from the start.</span></div><button class="sm" data-act="reset" style="background:${resetArm?'#c95d74':'var(--line)'};color:${resetArm?'#fff':'var(--ink)'}">${resetArm?'Tap again':'Reset'}</button></div><p class="tver inmore">${GAME_VERSION}</p>`;
   }else if(view==='backup'){
     panel.innerHTML=head('Save backup')+`
     <p class="note">Your cats, coins and everything else live in this browser. A backup code lets you bring them to a new link, browser or device.</p>
