@@ -73,6 +73,8 @@ const FURN=[
 
   {k:'bed',tab:'cats',name:'Cat bed',desc:'Every bed is room for one more cat.',layer:'floor',home:[430,276],y:[236,297],spots:[{id:'bed',dx:0,dy:-5,sleep:1,top:1}],vars:[
     {k:'pink',name:'Pink cushion bed',price:60,room:1,def:'d-bed'},{k:'box',name:'Cardboard box',price:25,room:1,def:'d-bedbox',inside:1},{k:'donut',name:'Fluffy donut bed',price:80,room:1,def:'d-beddonut'}]},
+  {k:'bed2',tab:'cats',name:'Second cat bed',desc:'Another bed, so two cats can nap at once. Room for one more cat.',start:[322,292],layer:'floor',home:[430,276],y:[236,297],spots:[{id:'bed2',dx:0,dy:-5,sleep:1,top:1}],vars:[
+    {k:'pink',name:'Pink cushion bed',price:60,room:1,def:'d-bed'},{k:'box',name:'Cardboard box',price:25,room:1,def:'d-bedbox',inside:1},{k:'donut',name:'Fluffy donut bed',price:80,room:1,def:'d-beddonut'}]},
   {k:'nook',tab:'cats',name:'Cosy nook',desc:'Room for one more cat.',layer:'floor',home:[150,281],y:[236,297],spots:[{id:'basket',dx:0,dy:-6,sleep:1,top:1}],vars:[
     {k:'basket',name:'Blanket basket',price:30,room:1,def:'d-basket'},{k:'igloo',name:'Felt cat cave',price:70,room:1,def:'d-igloo',inside:1}]},
   {k:'pouf',tab:'cats',name:'Pouf',desc:'A squishy nap spot. Room for one more cat.',layer:'floor',home:[190,249],y:[232,297],spots:[{id:'pouf',dx:0,dy:-21,elev:1,base:[22,-1],sleep:1}],vars:[
@@ -108,13 +110,14 @@ const FURN=[
     {k:'santa',name:'Santa hats',price:20,hol:'xmas'},{k:'witch',name:'Witch hats',price:20,hol:'hall'}]},
 
   {k:'litter1',hidden:1,noNone:1,layer:'floor',origin:1,home:[470,291],y:[238,296],vars:[{k:'tray',name:'Litter box',price:0}]},
+  {k:'bowl2',tab:'cats',name:'Second food bowl',desc:'Two cats can eat at once, and it holds one more meal per cat.',layer:'floor',origin:1,home:[252,292],y:[240,296],vars:[{k:'bowl',name:'Food bowl',price:40}]},
   {k:'bowl',tab:'cats',noNone:1,name:'Food bowl',desc:'The automatic feeder holds 3 meals per cat, so they can eat by themselves while you are away.',layer:'floor',origin:1,home:[214,286],y:[240,296],vars:[{k:'bowl',name:'Food bowl',price:0},{k:'auto',name:'Automatic feeder',price:180}]}];
 const HOLIDAYS=[{k:'xmas',name:'Christmas'},{k:'hall',name:'Halloween'}];
 const FCAT=k=>FURN.find(f=>f.k===k), fvar=(k,v)=>FCAT(k)?.vars.find(x=>x.k===v);
 const placed=k=>{const f=S.furn[k];return f&&f.v&&f.v!=='none'?fvar(k,f.v):null};
 const has=k=>!!placed(k);
 const hatType=()=>placed('hats')?.k||null;
-function setFurn(k,v){const c=FCAT(k),f=S.furn[k];if(f)f.v=v;else S.furn[k]={v,x:c.home?c.home[0]:0,y:c.home?c.home[1]:0}}
+function setFurn(k,v){const c=FCAT(k),f=S.furn[k],st=c.start||c.home;if(f)f.v=v;else S.furn[k]={v,x:st?st[0]:0,y:st?st[1]:0}}
 const roomOf=(k,v)=>(v&&v!=='none'?fvar(k,v)?.room||0:0);
 const furnRoom=()=>FURN.reduce((n,c)=>n+(placed(c.k)?.room||0),0);
 
@@ -144,10 +147,11 @@ const SPLITS={
        f:'<path d="M406 266 H454 V277 H406Z" fill="#d4a373"/><path d="M406 266 H454 V268.4 H406Z" fill="#c18f5e"/><path d="M406 266 L397 259.5 L401 257 L409 263Z" fill="#e3b98b"/><path d="M454 266 L463 259 L460 256.6 L451 263Z" fill="#e3b98b"/><rect x="424" y="270" width="12" height="4.6" rx="1" fill="#f3e3c7"/><path d="M427 272.4 h6" stroke="#c18f5e" stroke-width=".7"/><path d="M412 268.5 l-3 7 M448 268.5 l3 7" stroke="#c18f5e" stroke-width=".6" opacity=".7"/>'},
   igloo:{b:'<ellipse cx="150" cy="282" rx="27" ry="4.5" fill="url(#shd)"/><path d="M128 281 Q126 252 150 249 Q174 252 172 281Z" fill="#3e3650"/>',
        f:'<path fill-rule="evenodd" d="M126 281 Q123 249 150 246 Q177 249 174 281 Q150 285 126 281Z M140.5 282 Q139.5 266 150 265 Q160.5 266 159.5 282Z" fill="#a4bcdc"/><path d="M129 268 Q134 266.4 139.4 265.8 M160.6 265.8 Q166 266.4 171 268 M127.5 257 Q150 250 172.5 257" stroke="#8ea8cc" stroke-width="1.1" fill="none"/><path d="M138.5 282 Q137.5 263 150 262 Q162.5 263 161.5 282" stroke="#f3e3c7" stroke-width="1.6" fill="none"/><circle cx="150" cy="245.6" r="2.6" fill="#e8798f"/>'}};
-function splitOf(c,v){if(c.k==='litter1'||c.k==='litter2'){const i=c.k==='litter1'?0:1;return{b:litterSVG(S.litter[i]||{dirt:0,tier:'basic'},i),f:litterFront(i)}}if((c.k==='bed'||c.k==='nook')&&v&&SPLITS[v.k])return SPLITS[v.k];return null}
+function splitOf(c,v){if(c.k==='litter1'||c.k==='litter2'){const i=c.k==='litter1'?0:1;return{b:litterSVG(S.litter[i]||{dirt:0,tier:'basic'},i),f:litterFront(i)}}if((c.k==='bed'||c.k==='bed2'||c.k==='nook')&&v&&SPLITS[v.k])return SPLITS[v.k];return null}
 function slotHTML(c,v){
   if(c.k==='litter1'||c.k==='litter2'){const i=c.k==='litter1'?0:1;return litterSVG(S.litter[i]||{dirt:0,tier:'basic'},i)}
   if(c.k==='bowl')return v.k==='auto'?FEEDER_SVG:BOWL_SVG;
+  if(c.k==='bowl2')return BOWL_SVG.replace(' id="kib"',' class="kib2"');
   if(c.k==='xtree'&&v.k==='xmas')return DEFHTML[v.def]+FCAT('orn').vars.filter(o=>S.orn?.[o.k]).map(o=>DEFHTML[o.def]).join('');
   return DEFHTML[v.def]||'';
 }
@@ -222,7 +226,7 @@ function rebuildSpots(){
       if(s.top&&!v.inside)sp.topKey=f.y+.5;
       SP[s.id]=sp;DYN.push(s.id)}}
   const t=S.furn.tunnel;TUN=has('tunnel')?{in:[t.x-44,t.y-6],out:[t.x+42,t.y]}:null;
-  BOWL.x=S.furn.bowl.x;BOWL.y=S.furn.bowl.y;
+  BOWL.x=S.furn.bowl.x;BOWL.y=S.furn.bowl.y;if(S.furn.bowl2){BOWL2.x=S.furn.bowl2.x;BOWL2.y=S.furn.bowl2.y}
   LITTER_POS[0].x=S.furn.litter1.x;LITTER_POS[0].y=S.furn.litter1.y;
   const l2=S.furn.litter2||{x:112,y:292};LITTER_POS[1].x=l2.x;LITTER_POS[1].y=l2.y;
 }
@@ -257,6 +261,7 @@ function furnSwatch(c,v){
   if(c.k==='orn'&&DEFBB['d-xtree']){const[x,y,w,h]=DEFBB['d-xtree'],q=Math.max(w,h)+6;return`<svg class="sws" viewBox="${(x+w/2-q/2).toFixed(1)} ${(y+h/2-q/2).toFixed(1)} ${q.toFixed(1)} ${q.toFixed(1)}"><use href="#d-xtree" opacity=".55"/><use href="#${v.def}"/></svg>`}
   if(v.def&&DEFBB[v.def]){const[x,y,w,h]=DEFBB[v.def],s=Math.max(w,h)+6;return`<svg class="sws" viewBox="${(x+w/2-s/2).toFixed(1)} ${(y+h/2-s/2).toFixed(1)} ${s.toFixed(1)} ${s.toFixed(1)}"><use href="#${v.def}"/></svg>`}
   if(c.k==='jar')return`<svg class="sws" viewBox="306 60 34 34">${(()=>{const sv=S.furn.jar;S.furn.jar={v:v.k};const j=S.jar;S.jar=jarCap()*.6;jarDrawn=-1;renderJar(true);const h=$('#L-jar').innerHTML;S.furn.jar=sv;S.jar=j;jarDrawn=-1;renderJar(true);return h.replace(/data-hit="jar"/,'')})()}</svg>`;
+  if(c.k==='bowl2')return`<svg class="sws" viewBox="-21 -40 42 46">${BOWL_SVG.replace(/ id="[^"]*"/g,'').replace(/ style="display:none"/g,'').replace(/ data-hit="feed"/g,'')}</svg>`;
   if(c.k==='bowl')return`<svg class="sws" viewBox="-21 -40 42 46">${(v.k==='auto'?FEEDER_SVG:BOWL_SVG).replace(/ id="[^"]*"/g,'').replace(/ style="display:none"/g,'').replace(/ data-hit="feed"/g,'')}</svg>`;
   if(c.k==='litter2')return`<svg class="sws" viewBox="-24 -30 50 40">${litterSVG({dirt:0,tier:'basic'},9,1)}</svg>`;
   if(c.k==='lights'){const P=LIGHT_PALS[v.pal];return`<svg class="sws" viewBox="0 0 28 28"><path d="M1 10 Q7 16 14 11 T27 10" stroke="#6b5a52" fill="none"/>${[4,10,16,22].map((x,i)=>`<circle cx="${x}" cy="${i%2?12:13.5}" r="4" fill="${P.h[i]}" opacity=".5"/><circle cx="${x}" cy="${i%2?12:13.5}" r="2.2" fill="${P.c[i]}"/>`).join('')}</svg>`}

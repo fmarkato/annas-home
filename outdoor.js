@@ -1,6 +1,6 @@
 /* ===== Outdoor adventures: cats ask to go out through the window and come back with finds ===== */
 const WIN_PT={x:426,y:110};
-const outInterval=c=>(c.traits||[]).includes('outgoing')?rand(60,120)*MIN:rand(4,7)*HOUR;
+const outInterval=c=>(c.traits||[]).includes('outgoing')?rand(40,80)*MIN:rand(2,3.5)*HOUR;
 let winTimer=0;
 function openWindowFx(){
   const w=$('#winopen');if(!w)return;w.style.display='';sfx('whoosh');clearTimeout(winTimer);winTimer=setTimeout(()=>{w.style.display='none'},1800);
@@ -16,7 +16,7 @@ function outdoorTick(now,secs){
         if(tv){letIn(c,true,true);continue}
         o.phase='back';o.since=now;renderWinCat();if(!sheet.classList.contains('open'))panTo(430);sfx('knock');toast(`${c.name} is back and tapping on the window! Tap the window to let ${c.sex==='f'?'her':'him'} in.`);
       }else if(o.phase==='back'){
-        if(tv||now-o.since>12*MIN){letIn(c,tv,tv);continue}
+        if(tv||now-o.since>12*MIN){letIn(c,true,true);continue}
         if(Math.random()<secs/25)sfx('tap');
       }
       continue;
@@ -49,7 +49,7 @@ function letIn(c,reward,quiet){
   c.happy=Math.min(happyCap(c),c.happy+5);
   if(!reward){if(!quiet)toast(`${c.name} came running at the pspsps. No present this time, the adventure was cut short.`);save();return}
   const r=outReward(c);
-  if(quiet){S.gifts??=[];if(S.gifts.length<5){S.gifts.push({x:tx,y:clamp(ty+4,238,294),k:r.gift||'coin',from:c.name,val:r.coins,txt:r.what});renderGifts()}save();return}
+  if(quiet){S.gifts??=[];if(S.gifts.length<8){S.gifts.push({x:tx,y:clamp(ty+4,238,294),k:r.gift||'coin',from:c.name,val:r.coins,txt:r.what});renderGifts()}save();return}
   S.coins+=r.coins;bumpBond(c,1);hud();setTimeout(()=>{coinBurst(tx,ty-30,Math.max(2,r.coins/8));sfx(r.coins>=40?'bonus':'coin')},700);
   toast(`${c.name} came back with ${r.what}!${r.coins?` +${r.coins} coins`:''}${r.extra?` ${r.extra}`:''}`);save();
 }

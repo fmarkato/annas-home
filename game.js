@@ -9,7 +9,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const lab=c=>COAT[c.coat].label, dn=c=>c.known?esc(c.name):`the ${lab(c)} cat`;
 const KEY='annasHome.v3', CS=.38, TIERS=['basic','premium','gourmet'], LTIERS=['basic','clumping','premium'];
 const HOUR=3600*1000, MIN=60*1000;
-const BOWL={x:214,y:286}, LITTER_POS=[{x:470,y:291},{x:112,y:292}], PARCEL_POS={x:395,y:294};
+const BOWL={x:214,y:286},BOWL2={x:252,y:292},bowls=()=>S.furn&&S.furn.bowl2?[BOWL,BOWL2]:[BOWL],pickBowl=a=>{const bs=bowls();if(bs.length<2)return BOWL;const use=b=>[...A.values()].filter(o=>o!==a&&o.bowl===b&&(o.state==='eat'||o.then==='eat')).length;return use(BOWL)<=use(BOWL2)?BOWL:BOWL2}, LITTER_POS=[{x:470,y:291},{x:112,y:292}], PARCEL_POS={x:395,y:294};
 
 /* ---------- state ---------- */
 const DEF=()=>({v:6,coins:60,food:{basic:5,premium:0,gourmet:0},litterStock:{basic:3,clumping:0,premium:0},treats:2,owned:{},
@@ -142,7 +142,7 @@ With lots of love, Phoebs
 
 PS: You can now call me when you want me to join you on the couch.`;
 /* ===== Title screen: shown every time the game opens ===== */
-const GAME_VERSION='v1.5 · Dec 8';
+const GAME_VERSION='v1.6 · Dec 9';
 let titleUp=false,titleMode='start';const titleQ=[];
 const afterTitle=fn=>{if(titleUp)titleQ.push(fn);else fn()};
 function titleInstallStep(){return S.story.stage==='intro'&&!isApp()&&!inFrame&&!(S.install&&S.install.done)&&(phoneKind()!=='desktop'||installEvt)}
@@ -218,7 +218,7 @@ function renderRoom(){
   syncLitter();renderFurniture();
   setHTML($('#poops'),S.poops.map((p,i)=>`<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})" data-hit="poop" data-i="${i}">${POOP}</g>`).join(''));
   setHTML($('#parcelG'),S.pens.parcels>0?`<g transform="translate(${PARCEL_POS.x} ${PARCEL_POS.y})" data-hit="parcel"><ellipse class="pglow" cy="-2" rx="20" ry="8" fill="#fff3b0"/>${PARCEL}<g class="pmark"><circle cy="-24" r="5.4" fill="#e8798f" stroke="#fff" stroke-width="1"/><text y="-21.4" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="7.6" font-weight="700" fill="#fff">!</text></g><g fill="#f7d264"><path class="spark" d="M-16 -14 l1 2.4 2.4 1 -2.4 1 -1 2.4 -1 -2.4 -2.4 -1 2.4 -1z"/><path class="spark s2" d="M15 -18 l.8 2 2 .8 -2 .8 -.8 2 -.8 -2 -2 -.8 2 -.8z"/></g></g>`:'');
-  $('#kib').style.display=S.bowl.n>0?'':'none';if(![...A.values()].some(x=>x.state==='eat'))$('#kib').classList.remove('nomnom');{const hp=$('#hop');if(hp){const h=(17*Math.min(1,Math.max(0,S.bowl.n-1)/Math.max(1,bowlCap()-1))).toFixed(1);setA(hp,'height',h);setA(hp,'y',(-12-h).toFixed(1))}}setA($('#kib'),'fill',S.bowl.tier==='gourmet'?'#d98a78':S.bowl.tier==='premium'?'#b8743e':'#c98b55');
+  $('#kib').style.display=S.bowl.n>0?'':'none';document.querySelectorAll('.kib2').forEach(k=>k.style.display=S.bowl.n>0?'':'none');if(![...A.values()].some(x=>x.state==='eat'))$('#kib').classList.remove('nomnom');{const hp=$('#hop');if(hp){const h=(17*Math.min(1,Math.max(0,S.bowl.n-1)/Math.max(1,bowlCap()-1))).toFixed(1);setA(hp,'height',h);setA(hp,'y',(-12-h).toFixed(1))}}setA($('#kib'),'fill',S.bowl.tier==='gourmet'?'#d98a78':S.bowl.tier==='premium'?'#b8743e':'#c98b55');
   setHTML($('#pencup'),penCupSVG(Object.keys(S.pens.owned)));
   const nowR=Date.now(),baking=S.zoom.batches.some(b=>(b.start||0)<=nowR&&nowR<b.ready),ready=S.zoom.batches.some(b=>nowR>=b.ready);
   $('#ovenglow').classList.toggle('on',baking);const rd=ready||S.zoom.reveal.length;$('#ovenready').style.display=rd?'':'none';$('#ovenrays').style.display=rd?'':'none';
@@ -326,7 +326,7 @@ function doAction(a,c,k,other){
   a.act=k;a.partner=null;
   if(k==='askout'){const sp=freeSpot(['sill','desktop'],a);if(sp)return goSpot(a,sp,'askout');return goTo(a,424,216,'askout')}
   if(k==='lapsit'){c.lapAt=Date.now()+rand(20,40)*MIN;return goSpot(a,'lap','lapsit')}
-  if(k==='eat')return goTo(a,BOWL.x+rand(21,24),BOWL.y+rand(1,3),'eat');
+  if(k==='eat'){const b=pickBowl(a);a.bowl=b;return goTo(a,b.x+rand(21,24),b.y+rand(1,3),'eat')}
   if(k==='beg')return goTo(a,BOWL.x+20,BOWL.y+3,'beg');
   if(k==='litter'){if(S.litter.every(boxFull)){const[x,y]=floorPt();return goTo(a,x,y,'accident')}
     const taken=i=>[...A.values()].some(o=>o!==a&&o.act==='litter'&&o.box===i)?60:0;let bi=0;S.litter.forEach((b,i)=>{if(b.dirt+taken(i)<S.litter[bi].dirt+taken(bi))bi=i});a.box=bi;return goTo(a,LITTER_POS[bi].x-2,LITTER_POS[bi].y-4,'litter')}
@@ -469,7 +469,7 @@ const GROOMS=['groom','groomFace','groomSide','groomLeg','groomLeg'];
 function buryFx(a){for(let i=0;i<6;i++)setTimeout(()=>{if(a.state!=='bury')return;if(i%2===0&&!tv)sfx('scratch');const g=document.createElementNS(NS,'g');g.setAttribute('transform',`translate(${a.x+a.dir*10+rand(-3,3)} ${a.y-6})`);g.innerHTML=`<circle class="sand" r="${rand(.8,1.3).toFixed(1)}" fill="#dcc79a" style="--dx:${(-a.dir*rand(4,10)).toFixed(1)}px"/>`;$('#fx').appendChild(g);setTimeout(()=>g.remove(),800)},150+i*380)}
 function eatFx(a){
   const kb=$('#kib');if(kb&&S.bowl.n===1){kb.classList.remove('nomnom');void kb.getBBox;kb.classList.add('nomnom')}
-  for(let i=0;i<5;i++)setTimeout(()=>{if(a.state!=='eat'||tv&&false)return;const g=document.createElementNS(NS,'g');g.setAttribute('transform',`translate(${BOWL.x+rand(-6,6)} ${BOWL.y-4})`);
+  for(let i=0;i<5;i++)setTimeout(()=>{if(a.state!=='eat'||tv&&false)return;const g=document.createElementNS(NS,'g');{const bb=a.bowl||BOWL;g.setAttribute('transform',`translate(${bb.x+rand(-6,6)} ${bb.y-4})`)}
     g.innerHTML=i===2&&Math.random()<.7?`<text class="nomtxt" x="${rand(-4,4)}" y="-14">nom</text>`:`<circle class="crumb" r="1.2" fill="#c98b55" style="--dx:${rand(-6,6).toFixed(1)}px"/>`;$('#fx').appendChild(g);setTimeout(()=>g.remove(),1200)},300+i*700)}
 function heart(x,y){const g=document.createElementNS(NS,'g');g.setAttribute('transform',`translate(${x} ${y})`);g.innerHTML='<path class="heart" d="M0 3C-6 -2 -3 -7 0 -4C3 -7 6 -2 0 3Z" fill="#e8798f"/>';$('#fx').appendChild(g);setTimeout(()=>g.remove(),1000)}
 setInterval(()=>{for(const a of A.values())if(a.state==='social'&&a.after==='groomDone'&&Math.random()<.5){const b=A.get(a.partner);if(b)heart((a.x+b.x)/2,Math.min(a.y,b.y)-36)}},1600);
@@ -502,7 +502,7 @@ function endDrag(e){
   if(!drag||(e&&e.pointerId!==drag.pid))return;const d=drag;drag=null;const a=A.get(d.id),c=catById(d.id);$('#lapglow').classList.remove('show','hot');$('#needglow').innerHTML='';if(!a||!c)return;
   if(!d.moved){if(a.state==='lap'){heart(a.x,a.y-34);return}return pet(d.id)}
   const p=e&&e.type!=='pointercancel'?svgPt(e):{x:a.x,y:a.y-22};
-  if(c.need?.food&&S.bowl.n>0&&Math.hypot(a.x-BOWL.x,a.y-BOWL.y)<38)return helpTo(a,c,'food');
+  if(c.need?.food&&S.bowl.n>0){const nb=bowls().find(b=>Math.hypot(a.x-b.x,a.y-b.y)<38);if(nb){a.bowl=nb;return helpTo(a,c,'food')}}
   if(c.need?.lit)for(let i=0;i<S.litter.length;i++)if(!boxFull(S.litter[i])&&Math.hypot(a.x-LITTER_POS[i].x,a.y-LITTER_POS[i].y)<40)return helpTo(a,c,'lit',i);
   if(inLap(p)&&!lapCat())return toLap(a,c);
   dropFloor(a);
@@ -510,13 +510,13 @@ function endDrag(e){
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 function needGlow(c){
   let h='';const ring=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="20" ry="7" fill="#fff6c8" opacity=".35"/><ellipse class="ngring" cx="${x}" cy="${y}" rx="20" ry="7" fill="none" stroke="#f2c46d" stroke-width="1.6" stroke-dasharray="4 3"/>`;
-  if(c.need?.food&&S.bowl.n>0)h+=ring(BOWL.x,BOWL.y+1);
+  if(c.need?.food&&S.bowl.n>0)for(const b of bowls())h+=ring(b.x,b.y+1);
   if(c.need?.lit)S.litter.forEach((b,i)=>{if(!boxFull(b))h+=ring(LITTER_POS[i].x,LITTER_POS[i].y)});
   $('#needglow').innerHTML=h;
 }
 function helpTo(a,c,kind,i){
   a.on=null;a.spot=null;a.top=null;a.path=[];a.help=kind;
-  if(kind==='food'){a.x=BOWL.x+22;a.y=BOWL.y+2;a.dir=-1;a.state='eat';a.timer=5;eatFx(a)}
+  if(kind==='food'){const bb=a.bowl||BOWL;a.x=bb.x+22;a.y=bb.y+2;a.dir=-1;a.state='eat';a.timer=5;eatFx(a)}
   else{a.box=i;a.x=LITTER_POS[i].x-2;a.y=LITTER_POS[i].y-4;a.dir=1;a.state='litter';a.timer=3}
   setPose(a,kind==='lit'?'strain':'eat',true);updateOverlay(a);sfx('pop');
 }
@@ -606,18 +606,19 @@ function ovenLeftText(b,now){return now>=b.ready?'Open the oven to see what you 
 /* friendship with the clay shop grows as she buys clay: deliveries come a bit faster and the shelves hold more */
 const SHOP_LV=[{n:0,name:'New customer'},{n:20,name:'Familiar face'},{n:50,name:'Regular'},{n:100,name:'Favourite customer'},{n:170,name:'Friend of the shop'},{n:260,name:'Practically family'}];
 const shopLvl=()=>{const b=S.zoom.bought||0;let l=0;SHOP_LV.forEach((x,i)=>{if(b>=x.n)l=i});return l};
-const STOCK_CAP=c=>{const l=shopLvl();return c.gold?1+(l>=5?1:0):c.prem?2+(l>=3?1:0):3+(l>=2?1:0)+(l>=4?1:0)};
-let STOCK_TOTAL=18;const stockTotalCap=()=>18+shopLvl()*4,restockGap=()=>rand(70,110)*MIN*Math.pow(.88,shopLvl());
+const STOCK_CAP=c=>{const l=shopLvl();return c.gold?1+(l>=5?1:0):c.prem?3+(l>=3?1:0)+(l>=5?1:0):6+(l>=2?2:0)+(l>=4?2:0)};
+let STOCK_TOTAL=18;const stockTotalCap=()=>40+shopLvl()*8,restockGap=()=>rand(60,90)*MIN*Math.pow(.9,shopLvl()),deliverySize=()=>{const l=shopLvl();return Math.round(rand(4,6))+l+(l>=4?1:0)};
+function delivery(){let n=0;const k=deliverySize();for(let i=0;i<k;i++)n+=addStock();return n}
 const stockTotal=()=>CLAYS.reduce((n,c)=>n+(S.zoom.stock[c.k]||0),0);
 function addStock(){const el=CLAYS.filter(c=>(S.zoom.stock[c.k]||0)<STOCK_CAP(c));if(!el.length||stockTotal()>=stockTotalCap())return 0;const c=pick(el.flatMap(c=>c.prem?[c]:[c,c,c]));S.zoom.stock[c.k]=(S.zoom.stock[c.k]||0)+1;return 1}
-function restockTick(now){const Z=S.zoom;if(!Z.stock){Z.stock={};for(let i=0;i<10;i++)addStock()}if(!Z.restockAt)Z.restockAt=now+restockGap();let n=0,g=0;while(now>=Z.restockAt&&g++<300){n+=addStock();Z.restockAt+=restockGap()}if(now>=Z.restockAt)Z.restockAt=now+restockGap();if(n&&view==='shop'&&shopTab==='clay'&&sheet.classList.contains('open'))render();return n}
+function restockTick(now){const Z=S.zoom;if(!Z.stock){Z.stock={};for(let i=0;i<16;i++)addStock()}if(!Z.restockAt)Z.restockAt=now+restockGap();let n=0,g=0;while(now>=Z.restockAt&&g++<300){n+=delivery();Z.restockAt+=restockGap()}if(now>=Z.restockAt)Z.restockAt=now+restockGap();if(n&&view==='shop'&&shopTab==='clay'&&sheet.classList.contains('open'))render();return n}
 function startBatch(){
   const bk=zbake(zsel.bake);
   if(S.zoom.batches.length>=ovenSlots())return toast('All your ovens are busy.');
   if(!zsel.clays.length)return toast('Pick at least one clay.');
-  if(zsel.clays.reduce((n,k)=>n+(S.zoom.clay[k]||0),0)<bk.n)return toast(`Not enough clay. A ${bk.name.toLowerCase()} bake needs ${bk.n} blocks.`);
+  {const miss=zsel.clays.filter(k=>!(S.zoom.clay[k]>0));if(miss.length)return toast(`You're out of ${CLAYS.find(c=>c.k===miss[0]).name.toLowerCase()} clay. Untick it or buy more at the clay shop.`)}
   if(zsel.tech==='pressed'&&!(gInit().flowers>0)){zsel.tech='plain';render();return toast('You need a pressed pansy for this technique. Grow some in the garden.')}
-  const used=[];let i=0;while(used.length<bk.n&&i<99){const k=zsel.clays[i%zsel.clays.length];if(S.zoom.clay[k]>0){S.zoom.clay[k]--;used.push(k)}i++}
+  const used=[];for(const k of zsel.clays){S.zoom.clay[k]--;used.push(k)}
   const t=TECHS.find(x=>x.k===zsel.tech)||TECHS[0],secs=Math.round(rand(bk.min,bk.max)*(1+(bk.k==='quick'?0:t.time/200))),now=Date.now();
   if(zsel.tech==='pressed')S.garden.flowers--;
   S.zoom.batches.push({design:zsel.design,pool:designPool().map(s=>s.k),id:'b'+now.toString(36)+Math.floor(Math.random()*99),bake:bk.k,clays:[...zsel.clays],used,tech:zsel.tech,n:bk.n,start:now,ready:now+secs*1000,secs});
@@ -688,7 +689,7 @@ function render(){
       body+=LITTER_TIERS.map(f=>`<div class="item"><svg class="pv" viewBox="0 0 30 34"><use href="#d-lit-${f.k}"/></svg><div class="it"><b>${f.name}</b><span>${f.desc} You have ${S.litterStock[f.k]}.</span></div>${coinBtn(`data-buylit="${f.k}"`,f.price,S.coins<f.price)}</div>`).join('');
       body+=`<div class="item"><svg class="pv" viewBox="-2 0 34 34"><use href="#d-treats"/></svg><div class="it"><b>Tuna treats</b><span>5 treats. Foodie strays find them irresistible. You have ${S.treats}.</span></div>${coinBtn('data-buytreats="1"',15,S.coins<15)}</div>`;
     }else if(shopTab==='clay'){
-      body+=`<p class="note">Each pair of earrings uses one block. The shop only has a few blocks of each colour, and new ones arrive every hour or two (next delivery in about ${fmtDur(Math.max(60,(S.zoom.restockAt-Date.now())/1000))}).</p><div class="item"><div class="it"><b>Clay shop: ${SHOP_LV[shopLvl()].name}</b><span>${shopLvl()<5?`The more clay you buy, the better they know you. Next: ${SHOP_LV[shopLvl()+1].name} (${(S.zoom.bought||0)} of ${SHOP_LV[shopLvl()+1].n} blocks bought).`:'They save the best clay for you.'}</span><div class="bar"><i style="width:${shopLvl()<5?Math.round(((S.zoom.bought||0)-SHOP_LV[shopLvl()].n)/(SHOP_LV[shopLvl()+1].n-SHOP_LV[shopLvl()].n)*100):100}%;background:#8fb9a8"></i></div></div></div>`+[...CLAYS].sort((x,y)=>((S.zoom.stock[y.k]||0)>0)-((S.zoom.stock[x.k]||0)>0)).map(c=>{const st=S.zoom.stock[c.k]||0;return`<div class="item${st?'':' soldout'}"><div class="clayblk${c.speck?' speck':''}" style="background:${c.c}"></div><div class="it"><b>${c.name}${c.prem?' <em class="tag">premium</em>':''}</b><span>You have ${S.zoom.clay[c.k]||0} · ${st?`${st} in the shop`:'sold out'}</span></div>${coinBtn(`data-buyclay="${c.k}"`,c.price,!st||S.coins<c.price,st?null:'Sold out')}</div>`}).join('');
+      body+=`<p class="note">Each bake uses one block of every clay you pick, however many pairs it makes. New deliveries arrive every hour or so (next delivery in about ${fmtDur(Math.max(60,(S.zoom.restockAt-Date.now())/1000))}).</p><div class="item"><div class="it"><b>Clay shop: ${SHOP_LV[shopLvl()].name}</b><span>${shopLvl()<5?`The more clay you buy, the better they know you. Next: ${SHOP_LV[shopLvl()+1].name} (${(S.zoom.bought||0)} of ${SHOP_LV[shopLvl()+1].n} blocks bought).`:'They save the best clay for you.'}</span><div class="bar"><i style="width:${shopLvl()<5?Math.round(((S.zoom.bought||0)-SHOP_LV[shopLvl()].n)/(SHOP_LV[shopLvl()+1].n-SHOP_LV[shopLvl()].n)*100):100}%;background:#8fb9a8"></i></div></div></div>`+[...CLAYS].sort((x,y)=>((S.zoom.stock[y.k]||0)>0)-((S.zoom.stock[x.k]||0)>0)).map(c=>{const st=S.zoom.stock[c.k]||0;return`<div class="item${st?'':' soldout'}"><div class="clayblk${c.speck?' speck':''}" style="background:${c.c}"></div><div class="it"><b>${c.name}${c.prem?' <em class="tag">premium</em>':''}</b><span>You have ${S.zoom.clay[c.k]||0} · ${st?`${st} in the shop`:'sold out'}</span></div>${coinBtn(`data-buyclay="${c.k}"`,c.price,!st||S.coins<c.price,st?null:'Sold out')}</div>`}).join('');
       body+=`<div class="item"><div class="it"><b>Bigger Zoomies box</b><span>Keep up to 48 pairs instead of 24.</span></div>${coinBtn('data-buybox="1"',120,(S.zoom.boxCap||24)>=48||S.coins<120,(S.zoom.boxCap||24)>=48?'Owned':null)}</div><p class="note">Techniques: bought once, used forever. Fancier techniques add a little bake time.</p>`+TECHS.filter(t=>t.price).map(t=>{const own=S.zoom.techs[t.k];return`<div class="item"><div class="it"><b>${t.name}</b><span>${t.desc}</span></div>${coinBtn(`data-buytech="${t.k}"`,t.price,own||S.coins<t.price,own?'Owned':null)}</div>`}).join('');
     }else if(shopTab==='style'){
       body+=`<p class="note">Buy a style once, then switch between your styles any time for free.</p>`+Object.entries(STYLES).map(([cat,def])=>{
@@ -722,8 +723,8 @@ function render(){
       <div class="row2"><button class="sm ${done?'':'off'}" data-openoven="${b.id}" ${done?'':'disabled'}>Open the oven</button>${done?'':`<button class="sm ghost" data-cancelbake="${b.id}">Cancel</button>`}</div></div></div>`}).join('');
     if(B.length<slots){
       const owned=CLAYS.filter(c=>S.zoom.clay[c.k]>0),bk=zbake(zsel.bake),have=zsel.clays.reduce((n,k)=>n+(S.zoom.clay[k]||0),0),cols=zsel.clays.length?zsel.clays:['pink','mustard'];
-      body+=`<h3>${B.length?'Bake another batch':'Bake a batch'}: pick up to 3 clays</h3>${owned.length?`<div class="chipsel">${owned.map(c=>`<button class="clay${zsel.clays.includes(c.k)?' on':''}${c.speck?' speck':''}" data-clay="${c.k}" style="--cc:${c.c}"><i></i>${c.name} <small>×${S.zoom.clay[c.k]}</small></button>`).join('')}</div>`:`<p class="note">You're out of clay! The clay shop gets new blocks every hour or two.</p>`}
-      <h3>How long?</h3><div class="styles bakes">${BAKES.map(x=>`<button class="stl ${zsel.bake===x.k?'on':''}" data-bake="${x.k}"><b>${x.name}</b><small>${x.desc}</small><em class="tag">${x.n} clay blocks</em></button>`).join('')}</div>
+      body+=`<h3>${B.length?'Bake another batch':'Bake a batch'}: pick up to 3 clays (one block each)</h3>${owned.length?`<div class="chipsel">${owned.map(c=>`<button class="clay${zsel.clays.includes(c.k)?' on':''}${c.speck?' speck':''}" data-clay="${c.k}" style="--cc:${c.c}"><i></i>${c.name} <small>×${S.zoom.clay[c.k]}</small></button>`).join('')}</div>`:`<p class="note">You're out of clay! The clay shop gets new blocks every hour or two.</p>`}
+      <h3>How long?</h3><div class="styles bakes">${BAKES.map(x=>`<button class="stl ${zsel.bake===x.k?'on':''}" data-bake="${x.k}"><b>${x.name}</b><small>${x.desc}</small><em class="tag">${x.n} pairs</em></button>`).join('')}</div>
       <h3>Design</h3><div class="styles bakes">${ZDESIGN.map(x=>`<button class="stl ${zsel.design===x.k?'on':''}" data-design="${x.k}"><b>${x.name}</b><small>${x.desc}</small><em class="tag">${x.q>0?'better quality':x.q<0?'lower quality':'normal quality'}</em></button>`).join('')}</div>
       ${zsel.design==='theme'?`<div class="chipsel">${ZTHEMES.map(th=>{const n=shapesUnlocked().filter(s=>th.shapes.includes(s.k)).length;return n?`<button class="clay${zsel.theme===th.k?' on':''}" data-ztheme="${th.k}">${th.name} <small>${n} ${n>1?'shapes':'shape'}</small></button>`:''}).join('')}</div>`:''}
       ${zsel.design==='one'?`<div class="chipsel">${shapesUnlocked().map(sh=>`<button class="clay fshape${zsel.shape===sh.k?' on':''}" data-zshape="${sh.k}">${earringPair({seed:sh.k.length*131+7,shape:sh.k,build:'stud',clays:cols,tech:'plain'},'fsamp')}${sh.name}</button>`).join('')}</div>`:''}
@@ -809,7 +810,7 @@ sheet.addEventListener('click',e=>{
   else if(d.buyfood){const f=FOOD_TIERS.find(x=>x.k===d.buyfood);buy(f.price,()=>{S.food[f.k]+=5;toast(`5 meals of ${f.name.toLowerCase()} added.`)})}
   else if(d.buylit){const f=LITTER_TIERS.find(x=>x.k===d.buylit);buy(f.price,()=>{S.litterStock[f.k]+=3;toast(`3 refills of ${f.name.toLowerCase()} added.`)})}
   else if(d.buytreats)buy(15,()=>{S.treats+=5;toast('5 tuna treats added.')});
-  else if(d.buyclay){const c=CLAYS.find(x=>x.k===d.buyclay);if(!(S.zoom.stock[c.k]>0))return toast('Sold out. New clay arrives every hour or two.');buy(c.price,()=>{S.zoom.stock[c.k]--;S.zoom.clay[c.k]=(S.zoom.clay[c.k]||0)+1;const l0=shopLvl();S.zoom.bought=(S.zoom.bought||0)+1;const l1=shopLvl();if(l1>l0)setTimeout(()=>toast(`The clay shop knows you well now: "${SHOP_LV[l1].name}". Deliveries come a little faster and the shelves hold more.`),300)})}
+  else if(d.buyclay){const c=CLAYS.find(x=>x.k===d.buyclay);if(!(S.zoom.stock[c.k]>0))return toast('Sold out. A new delivery arrives every hour or so.');buy(c.price,()=>{S.zoom.stock[c.k]--;S.zoom.clay[c.k]=(S.zoom.clay[c.k]||0)+1;const l0=shopLvl();S.zoom.bought=(S.zoom.bought||0)+1;const l1=shopLvl();if(l1>l0)setTimeout(()=>toast(`The clay shop knows you well now: "${SHOP_LV[l1].name}". Deliveries come a little faster and the shelves hold more.`),300)})}
   else if(d.buytech){const t=TECHS.find(x=>x.k===d.buytech);buy(t.price,()=>{S.zoom.techs[t.k]=1;toast(`${t.name} unlocked!`)})}
   else if(d.style){const[cat,k]=d.style.split(':'),o=styleOpt(cat,k);if(S.styleOwned[cat]?.[k]){S.style[cat]=k;sfx('pop');renderRoom();render();save()}else buy(o.price,()=>{(S.styleOwned[cat]??={})[k]=1;S.style[cat]=k;toast(`${o.name} it is!`)})}
   else if(d.wear!==undefined){const k=d.wear,W=WARDROBE[wardTab];
@@ -820,7 +821,7 @@ sheet.addEventListener('click',e=>{
   else if(d.tech){zsel.tech=d.tech;render()}
   else if(d.catnip){giveCatnip(d.catnip)}
   else if(d.station||d.ctrack){try{audioInit();primePlayer()}catch(e){}if(d.ctrack){S.station='claude';S.ctrack=d.ctrack}else S.station=d.station;if(!S.music){S.music=true;startMusic();setTimeout(showSong,600)}else switchStation();save();setTimeout(render,800);render()}
-  else if(d.callback){const c=catById(d.callback);if(c&&c.outside){closeSheet();if(c.outside.phase==='back')letIn(c,true,false);else{sfx('pop');toast(`Pspspsps… ${c.name}!`);setTimeout(()=>{if(c.outside)letIn(c,false,false)},1600)}}}
+  else if(d.callback){const c=catById(d.callback);if(c&&c.outside){closeSheet();if(c.outside.phase==='back')letIn(c,true,false);else{sfx('pop');toast(`Pspspsps… ${c.name}!`);setTimeout(()=>{if(c.outside)letIn(c,Math.random()<.5,false)},1600)}}}
   else if(d.bake){zsel.bake=d.bake;sfx('pop');render()}
   else if(d.design){zsel.design=d.design;sfx('pop');render()}
   else if(d.ztheme){zsel.theme=d.ztheme;render()}
@@ -874,10 +875,12 @@ function intro(){
   modal.classList.add('open');
 }
 const MAXSTEP=3;
+function freshCoat(){const have=[...S.cats.map(c=>c.coat),...(S.returning||[]).map(r=>r.cat&&r.cat.coat),S.garden&&S.garden.visitor&&S.garden.visitor.cat&&S.garden.visitor.cat.coat];
+  const cnt=k=>have.filter(x=>x===k||COAT_FAMILY[x]===COAT_FAMILY[k]&&COAT_FAMILY[k]).length,min=Math.min(...RANDOM_COATS.map(cnt));return pick(RANDOM_COATS.filter(k=>cnt(k)===min))}
 function newCat(named){
   const used=new Set([...S.cats,...S.returning.map(r=>r.cat)].map(c=>c.name));const free=NAMES.filter(n=>!used.has(n));
   const keys=Object.keys(TRAITS),t1=pick(keys),traits=Math.random()<.5?[t1]:[t1,pick(keys.filter(k=>k!==t1))];
-  return{sex:pick(['m','f']),id:'c'+Date.now().toString(36)+Math.floor(Math.random()*1e4),name:free.length?pick(free):'Kitty',coat:pick(RANDOM_COATS),size:+rand(.88,1.1).toFixed(2),full:75,happy:60,bond:10,energy:70,fun:60,lit:0,pets:1,known:!!named,traits,kt:[]};
+  return{sex:pick(['m','f']),id:'c'+Date.now().toString(36)+Math.floor(Math.random()*1e4),name:free.length?pick(free):'Kitty',coat:freshCoat(),size:+rand(.88,1.1).toFixed(2),full:75,happy:60,bond:10,energy:70,fun:60,lit:0,pets:1,known:!!named,traits,kt:[]};
 }
 function makeEvent(){
   const now=Date.now(),i=S.returning.findIndex(r=>r.at<=now);let ev;
@@ -1056,7 +1059,7 @@ function act(a){
   else if(a==='phase'){previewPhase=previewPhase===null?'day':previewPhase==='day'?'dusk':previewPhase==='dusk'?'night':null;updateTime();render()}
   else if(a==='gmenu'){gsel=null;openSheet('garden')}
   else if(a==='snow'){snowing=!snowing;snowNext=Date.now()+600000;updateTime();render()}
-  else if(a==='t-clay'){let n=0;for(let i=0;i<4;i++)n+=addStock();S.zoom.restockAt=Date.now()+restockGap();toast(n?'A clay delivery just arrived at the shop.':'The clay shop shelves are already full.');render();save()}
+  else if(a==='t-clay'){let n=0;for(let i=0;i<3;i++)n+=delivery();S.zoom.restockAt=Date.now()+restockGap();toast(n?'A clay delivery just arrived at the shop.':'The clay shop shelves are already full.');render();save()}
   else if(a==='t-coins'){S.coins+=500;hud();render();save()}
   else if(a==='t-ring'){if(S.story.stage!=='done')return toast('Finish the story first (Mamos and Nami).');closeSheet();if(!S.pending)makeEvent();openEvent()}
   else if(a==='t-bake'){if(S.zoom.batches.length){S.zoom.batches.forEach(b=>{b.ready=Date.now();b.start=Math.min(b.start||0,Date.now()-1)});renderRoom();toast('Baking finished.')}else toast('Nothing in the oven.')}
@@ -1087,7 +1090,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if(tv)exitTV();else if(modal
 /* ---------- main tick ---------- */
 let lastTick=Date.now(),ticks=0;
 const USES={basic:6,clumping:9,premium:14},HUNGER={basic:.083,premium:.07,gourmet:.06};
-const boxFull=b=>b.dirt>=99.5, bowlCap=()=>S.cats.length*(S.furn.bowl?.v==='auto'?3:1);
+const boxFull=b=>b.dirt>=99.5, bowlCap=()=>S.cats.length*((S.furn.bowl?.v==='auto'?3:1)+(S.furn.bowl2?1:0));
 function simulate(secs,offline){
   jarAdd(rate()*secs);
   if(offline)return awaySim(secs);
@@ -1189,6 +1192,7 @@ function tick(){
   S.wardrobe.hair.wavy=1;S.wardrobe.hcolor.ombre=1;if(!S.hairReal){S.hairReal=1;if(S.outfit.hair==='long'&&S.outfit.hcolor==='blonde'){S.outfit.hair='wavy';S.outfit.hcolor='ombre'}}
   S.zoom.batches??=(S.zoom.batch?[Object.assign(S.zoom.batch,{id:'b0'})]:[]);delete S.zoom.batch;{const nw=Date.now();for(const b of S.zoom.batches){b.secs??=300;if(b.start>nw){b.ready=nw+(b.ready-b.start);b.start=nw}b.start??=b.ready-b.secs*1000;b.used??=[...b.clays];b.bake??=b.secs>=20000?'long':b.secs>=3000?'medium':'quick';delete b.style;delete b.focus}restockTick(nw)}S.zoom.boxCap??=24;S.jar??=0;S.promo??={n:5,at:0};S.tasks??={};S.orders??=[];S.gifts??=[];S.furn.jar??={v:'small'};(S.fown.jar??={}).small=1;
   for(const o of S.orders||[])if(o.req&&o.req.q)delete o.req.q;
+  if(!S.coatFix1){S.coatFix1=1;const seen=new Set();for(const c of S.cats){if(c.story||c.coat==='mamos'||c.coat==='nami'){seen.add(c.coat);continue}if(seen.has(c.coat)&&COAT_ALT[c.coat]){const alt=COAT_ALT[c.coat].find(k=>!seen.has(k));if(alt)c.coat=alt}seen.add(c.coat)}}
   if(!S.care1)S.care1=S.story.stage!=='intro'?{due:1}:{done:1};
   S.v=6;S.furn.litter1??={v:'tray',x:470,y:291};S.furn.bowl??={v:'bowl',x:214,y:286};(S.fown.bowl??={}).bowl=1;
   const away=Math.min(14*86400,(Date.now()-S.lastSeen)/1000);

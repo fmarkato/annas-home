@@ -10,8 +10,19 @@ const COAT={
   tabby:{label:'brown tabby',b:'#b48a63',l:'#d8b48e',d:'#8a6446',ch:'#e9d6bf',mz:'#efe1cf',st:'#6d4b32',i:['#c8e07e','#7f9a3a'],p:'tabby'},
   cream:{label:'cream',b:'#f0dcbc',l:'#fbefd9',d:'#d6bd96',ch:'#fbf2e2',mz:'#fdf6ea',i:['#f3c26a','#c78a2e'],p:'solid'},
   white:{label:'snow-white',b:'#faf7f2',l:'#ffffff',d:'#dcd4ca',ch:'#ffffff',mz:'#ffffff',i:['#a8dcf5','#4c95c8'],p:'solid'},
+  gingerwhite:{label:'ginger and white',b:'#ef9f55',l:'#f9c78e',d:'#cf7a35',ch:'#fbf8f3',mz:'#fbf8f3',i:['#f2d36a','#c98f27'],p:'tux'},
+  darkginger:{label:'dark ginger tabby',b:'#c9652b',l:'#e08a4a',d:'#9c4a1c',ch:'#f2c9a0',mz:'#f5d6b5',st:'#7d3612',i:['#9fd7e8','#3f8fb0'],p:'tabby'},
+  silver:{label:'silver tabby',b:'#c9ccd1',l:'#e2e4e8',d:'#9aa0a8',ch:'#f1f2f4',mz:'#f4f5f7',st:'#5e646c',i:['#b5df86','#4f8f3a'],p:'tabby'},
+  blue:{label:'blue-grey',b:'#6f7b8c',l:'#8f9aaa',d:'#545e6d',ch:'#9ca6b4',mz:'#a8b1bd',i:['#f5c25a','#c9862a'],p:'solid'},
+  greywhite:{label:'grey and white',b:'#a3abb5',l:'#c8ced5',d:'#7b838e',ch:'#fbf8f3',mz:'#fbf8f3',i:['#a8dcf5','#4c95c8'],p:'tux'},
+  brownwhite:{label:'brown tabby and white',b:'#b48a63',l:'#d8b48e',d:'#8a6446',ch:'#fbf8f3',mz:'#fbf8f3',i:['#f3d46d','#c8982d'],p:'tux'},
+  cinnamon:{label:'cinnamon',b:'#9a6a4c',l:'#b98a6a',d:'#74492f',ch:'#c9a184',mz:'#d6b399',i:['#c8e07e','#7f9a3a'],p:'solid'},
   siam:{label:'Siamese',b:'#f3e7d3',l:'#fbf3e6',d:'#d9c5a8',ch:'#fbf3e6',mz:'#f3e7d3',pt:'#5c483d',i:['#a8dcf5','#4c95c8'],p:'points'}};
-const RANDOM_COATS=['ginger','grey','black','tux','calico','tabby','cream','white','siam'];
+const RANDOM_COATS=['ginger','grey','black','tux','calico','tabby','cream','white','siam','gingerwhite','darkginger','silver','blue','greywhite','brownwhite','cinnamon'];
+/* coats that look alike count as one family, so new cats avoid looking like ones she already has */
+const COAT_FAMILY={ginger:'ginger',darkginger:'ginger',grey:'grey',blue:'grey',black:'black',tux:'bw',nami:'bw',tabby:'brown',cinnamon:'brown',cream:'cream',white:'white',silver:'silver',mamos:'silver'};
+/* when two cats share a coat, the newer one switches to a clearly different sibling */
+const COAT_ALT={ginger:['gingerwhite','darkginger'],grey:['greywhite','blue','silver'],black:['tux','blue'],tux:['greywhite','black'],tabby:['brownwhite','cinnamon'],cream:['gingerwhite','white'],white:['cream','greywhite'],calico:['brownwhite','gingerwhite'],siam:['white','cream'],gingerwhite:['darkginger','ginger'],darkginger:['gingerwhite','ginger'],silver:['grey','greywhite'],blue:['grey','greywhite'],greywhite:['grey','blue'],brownwhite:['tabby','cinnamon'],cinnamon:['tabby','brownwhite']};
 const NAMES=['Mochi','Biscuit','Pumpkin','Luna','Olive','Pudding','Socks','Peaches','Pepper','Noodle','Mango','Clover','Toffee','Bean','Hazel','Miso','Waffles','Juniper','Marshmallow','Ziggy','Sesame','Fig','Pistachio','Kiwi'];
 
 /* ---- traits ---- */
