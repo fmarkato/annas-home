@@ -142,7 +142,7 @@ With lots of love, Phoebs
 
 PS: You can now call me when you want me to join you on the couch.`;
 /* ===== Title screen: shown every time the game opens ===== */
-const GAME_VERSION='v1.6 · Dec 9';
+const GAME_VERSION='v1.7 · Dec 9';
 let titleUp=false,titleMode='start';const titleQ=[];
 const afterTitle=fn=>{if(titleUp)titleQ.push(fn);else fn()};
 function titleInstallStep(){return S.story.stage==='intro'&&!isApp()&&!inFrame&&!(S.install&&S.install.done)&&(phoneKind()!=='desktop'||installEvt)}
@@ -190,6 +190,18 @@ function openInstall(auto){
   card.innerHTML=`<div class="letter-top">${icon}<h2 style="margin:10px 0 0">Play it like an app</h2></div>${body}<div class="choices">${btns}</div>`;
   modal.classList.add('open')}
 const installDue=now=>!titleUp&&!installShown&&!inFrame&&!isApp()&&!(S.install&&S.install.done)&&(S.story.stage==='mamosHome'||S.story.stage==='done')&&now-sessionStart>40000&&(phoneKind()!=='desktop'||installEvt);
+/* one-time nameday parcel from Phoebs (Anna's nameday, Dec 9 2026) */
+const namedayDue=()=>!S.nameday26&&S.story.stage==='done'&&letterRead()&&Date.now()<new Date(2026,11,20).getTime();
+function openNameday(){
+  S.nameday26={at:Date.now()};
+  for(const c of CLAYS.filter(c=>!c.prem))S.zoom.clay[c.k]=(S.zoom.clay[c.k]||0)+4;
+  for(const c of CLAYS.filter(c=>c.prem&&!c.gold))S.zoom.clay[c.k]=(S.zoom.clay[c.k]||0)+2;
+  S.coins+=250;hud();save();sfx('parcel');
+  card.innerHTML=`<div class="letter-top"><svg viewBox="0 0 80 60" width="96" height="72" aria-hidden="true"><rect x="10" y="20" width="60" height="34" rx="4" fill="#f6c9cf" stroke="#d98c99" stroke-width="2"/><rect x="6" y="14" width="68" height="10" rx="3" fill="#f9d8dd" stroke="#d98c99" stroke-width="2"/><rect x="36" y="14" width="8" height="40" fill="#fff4e8"/><path d="M40 14c-6-10-16-6-12 0M40 14c6-10 16-6 12 0" fill="none" stroke="#fff4e8" stroke-width="3" stroke-linecap="round"/><path transform="translate(60 40) scale(.7)" d="M0 -4c-2.2-4.4-9-4.4-9 1.4 0 4.4 5.2 6.6 9 9.6 3.8-3 9-5.2 9-9.6 0-5.8-6.8-5.8-9-1.4z" fill="#e8798f"/></svg><h2 style="margin:8px 0 0">A parcel for you!</h2></div>
+  <div class="letter">Happy nameday, my love!<br><br>I couldn't let today go by without a little something. Here's some clay for your next batch of earrings and a few coins for the shop. Spoil the cats, make something beautiful, and have the loveliest day.<br><br>I love you! &lt;3<br><br>Phoebs</div>
+  <p class="note"><b>Inside the box:</b> 4 blocks of every clay colour, 2 of each premium clay, and 250 coins.</p>
+  <div class="choices"><button class="choice" data-close="1">Thank you! ♥</button></div>`;
+  modal.classList.add('open')}
 function openCare(){
   S.care1={done:1,at:Date.now()};
   const reg=CLAYS.filter(c=>!c.prem);for(const c of reg)S.zoom.clay[c.k]=(S.zoom.clay[c.k]||0)+2;
@@ -1168,6 +1180,7 @@ function tick(){
     else if(S.letter&&!S.letter.read&&now>=S.letter.at&&!tv&&!modal.classList.contains('open'))openLetter();
     else if(S.story.stage==='mamosHome'&&now>=S.story.namiAt&&(!S.letter||S.letter.read)){S.pending={story:'nami'};chime();updateNotice();save()}
     else if(S.care1&&S.care1.due)openCare();
+    else if(namedayDue())openNameday();
     else if(installDue(now))openInstall(true);
     else if(S.story.stage==='done'&&now>=S.nextEventAt)makeEvent();
   }
