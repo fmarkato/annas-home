@@ -1,8 +1,9 @@
 /* ===== Quiet classroom (TV mode): noise scares the cats away, silence brings them back =====
    The microphone is only used to measure how loud the room is. Nothing is recorded or sent anywhere. */
 const Q={on:false,stream:null,ctx:null,an:null,buf:null,timer:0,lvl:0,loudFor:0,quietSince:0,scared:false,returning:0,lastTick:0};
-const qSet=()=>{S.quiet??={sens:5,secs:30,meter:true};return S.quiet};
-const qThr=()=>.3*Math.pow(.72,qSet().sens-1);
+const qSet=()=>{S.quiet??={sens:5,secs:30,meter:true,music:'pause'};S.quiet.music??='pause';return S.quiet};
+/* 5 is as forgiving as the old 1; lower numbers need a properly loud room, higher ones follow the old steps */
+const qThr=()=>{const v=qSet().sens;return v<=5?.3*Math.pow(1.19,5-v):.3*Math.pow(.72,v-5)};
 
 function qPanel(open){
   const p=$('#qpanel');if(!p)return;if(open===false){p.hidden=true;return}
@@ -11,9 +12,10 @@ function qPanel(open){
   <p>When the room gets noisy, the cats get scared and run away. Stay quiet long enough and they come back, one by one.</p>
   <label class="qrow"><span>Sensitivity</span><input type="range" min="1" max="10" step="1" value="${s.sens}" data-q="sens" aria-label="Sensitivity"><em>${s.sens}</em></label>
   <div class="qrow"><span>Quiet time</span><div class="qseg">${[10,30,60].map(v=>`<button class="${s.secs===v?'on':''}" data-q="secs" data-v="${v}">${v}s</button>`).join('')}</div></div>
+  <div class="qrow"><span>Game music</span><div class="qseg"><button class="${s.music==='pause'?'on':''}" data-q="music" data-v="pause">Pause</button><button class="${s.music==='keep'?'on':''}" data-q="music" data-v="keep">Keep on</button></div></div>
   <label class="qrow"><span>Noise meter</span><button class="qtog ${s.meter?'on':''}" data-q="meter">${s.meter?'Shown':'Hidden'}</button></label>
   <div class="qmeter big"><i></i><b></b></div>
-  <p class="qmsg" id="qmsg">${Q.on?'Listening… make some noise to test it.':'Higher sensitivity means quieter sounds scare the cats.'}</p>
+  <p class="qmsg" id="qmsg">${Q.on?'Listening… make some noise to test it.':'5 suits a normal classroom. Lower numbers need more noise to scare the cats, higher numbers less.'}</p>
   <button class="qgo ${Q.on?'stop':''}" data-q="go">${Q.on?'Stop quiet mode':'Start quiet mode'}</button>
   <p class="qfine">The microphone only measures loudness. Nothing is recorded.</p>`;
 }
@@ -23,12 +25,13 @@ async function qStart(){
   if(Q.on)return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){qMsg('This browser can\'t use the microphone here. Try Chrome or Safari on the game\'s own link.');return}
   try{
-    Q.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    Q.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
   }catch(e){qMsg(e&&e.name==='NotAllowedError'?'Microphone permission was blocked. Allow it in the browser settings for this site, then try again.':'Couldn\'t reach a microphone on this device.');return}
   const AC=window.AudioContext||window.webkitAudioContext;Q.ctx=new AC();try{await Q.ctx.resume()}catch(e){}
   const src=Q.ctx.createMediaStreamSource(Q.stream);Q.an=Q.ctx.createAnalyser();Q.an.fftSize=1024;src.connect(Q.an);
   Q.buf=new Float32Array(Q.an.fftSize);
   Q.on=true;Q.lvl=0;Q.loudFor=0;Q.quietSince=Date.now();Q.scared=false;Q.lastTick=Date.now();
+  Q.musicWas=false;if(S.music&&qSet().music!=='keep'){Q.musicWas=true;try{stopMusic()}catch(e){}}
   Q.timer=setInterval(qTick,100);
   document.body.classList.add('quietmode');qBadge();qPanel(true);
 }
@@ -40,6 +43,7 @@ function qStop(){
   const was=Q.on;Q.on=false;Q.scared=false;
   document.body.classList.remove('quietmode');qBadge();
   if(was)qReturnAll();
+  if(Q.musicWas){Q.musicWas=false;try{if(S.music)startMusic()}catch(e){}}
   if(!$('#qpanel').hidden)qPanel(true);
 }
 function qTick(){
@@ -50,7 +54,7 @@ function qTick(){
   const thr=qThr(),loud=rms>thr;
   Q.loudFor=loud?Q.loudFor+dt:0;
   if(Q.lvl>thr*.7)Q.quietSince=now;
-  if(Q.loudFor>=250&&!Q.scared)qScare();
+  if(Q.loudFor>=300&&!Q.scared)qScare();
   else if(Q.scared&&!Q.returning&&now-Q.quietSince>=qSet().secs*1000)qComeBack();
   /* meters */
   const f=Math.min(1,Q.lvl/(thr*1.5));
@@ -114,6 +118,7 @@ $('#qpanel')?.addEventListener('click',e=>{
   e.stopPropagation();const t=e.target.closest('[data-q]');if(!t)return;const k=t.dataset.q,s=qSet();
   if(k==='close')qPanel(false);
   else if(k==='secs'){s.secs=+t.dataset.v;save();qPanel(true)}
+  else if(k==='music'){s.music=t.dataset.v;save();qPanel(true)}
   else if(k==='meter'){s.meter=!s.meter;save();qBadge();qPanel(true)}
   else if(k==='go'){Q.on?qStop():qStart()}
 });
