@@ -1,6 +1,6 @@
 /* ===== Outdoor adventures: cats ask to go out through the window and come back with finds ===== */
 const WIN_PT={x:426,y:110};
-const outInterval=c=>(c.traits||[]).includes('outgoing')?rand(40,80)*MIN:rand(2,3.5)*HOUR;
+const outInterval=c=>(c.traits||[]).includes('outgoing')?rand(60,120)*MIN:rand(4,7)*HOUR;
 let winTimer=0;
 function openWindowFx(){
   const w=$('#winopen');if(!w)return;w.style.display='';sfx('whoosh');clearTimeout(winTimer);winTimer=setTimeout(()=>{w.style.display='none'},1800);
@@ -49,16 +49,21 @@ function letIn(c,reward,quiet){
   c.happy=Math.min(happyCap(c),c.happy+5);
   if(!reward){if(!quiet)toast(`${c.name} came running at the pspsps. No present this time, the adventure was cut short.`);save();return}
   const r=outReward(c);
+  if(!r.gift){bumpBond(c,1);if(!quiet)toast(`${c.name} came back with ${r.what}.`);save();return}
   if(quiet){S.gifts??=[];if(S.gifts.length<8){S.gifts.push({x:tx,y:clamp(ty+4,238,294),k:r.gift||'coin',from:c.name,val:r.coins,txt:r.what});renderGifts()}save();return}
   S.coins+=r.coins;bumpBond(c,1);hud();setTimeout(()=>{coinBurst(tx,ty-30,Math.max(2,r.coins/8));sfx(r.coins>=40?'bonus':'coin')},700);
   toast(`${c.name} came back with ${r.what}!${r.coins?` +${r.coins} coins`:''}${r.extra?` ${r.extra}`:''}`);save();
 }
 const bumpBond=(c,v)=>{c.bond=Math.min(100,c.bond+v)};
+/* what a cat brings back depends on its bond with Anna: a closer cat brings something more often, and nicer things */
 function outReward(c){
-  const r=Math.random()*100+c.bond*.6,R=(a,b)=>Math.round(rand(a,b));
-  if(r<45){const[w,a,b,g]=pick([['a crinkly leaf',4,8,'flower'],['a pine cone',5,9,'feather'],['a little twig',3,6,'feather']]);return{what:w,coins:R(a,b),gift:g}}
-  if(r<85){const[w,a,b]=pick([['a shiny button',14,24],['a lost hair clip',12,20],['a bottle cap',10,18]]);return{what:w,coins:R(a,b),gift:'coin'}}
-  if(r<120){if(Math.random()<.5){const cl=pick(CLAYS.filter(x=>!x.prem));S.zoom.clay[cl.k]=(S.zoom.clay[cl.k]||0)+2;return{what:'a soft lump of clay',coins:10,extra:`(+2 ${cl.name.toLowerCase()} clay)`,gift:'coin'}}return{what:'a tiny jingly bell',coins:R(30,45),gift:'coin'}}
+  const b=c.bond||0,R=(a,x)=>Math.round(rand(a,x));
+  if(Math.random()>.3+b*.006)return{what:'nothing but muddy paws and a happy face',coins:0,gift:null};
+  if(b>=95&&Math.random()<.12){const pc=pick(CLAYS.filter(x=>x.prem&&!x.gold));S.zoom.clay[pc.k]=(S.zoom.clay[pc.k]||0)+2;return{what:`two blocks of ${pc.name.toLowerCase()} clay, carried home very proudly`,coins:10,gift:'coin'}}
+  const r=Math.random()*70+b*.9;
+  if(r<40){const[w,a,x,g]=pick([['a crinkly leaf',4,8,'flower'],['a pine cone',5,9,'feather'],['a little twig',3,6,'feather']]);return{what:w,coins:R(a,x),gift:g}}
+  if(r<80){const[w,a,x]=pick([['a shiny button',14,24],['a lost hair clip',12,20],['a bottle cap',10,18]]);return{what:w,coins:R(a,x),gift:'coin'}}
+  if(r<115)return pick([{what:'a tiny jingly bell',coins:R(30,45),gift:'coin'},{what:'a ball of red yarn',coins:R(28,40),gift:'coin'}]);
   if(Math.random()<.4){S.pens.orders.push({at:Date.now()+5*MIN});return{what:'a parcel tag in its mouth',coins:15,extra:'A mystery pen is on its way!',gift:'coin'}}
   return{what:'a tiny golden key',coins:R(70,110),gift:'coin'};
 }

@@ -251,6 +251,7 @@ function decorateFor(h){
     if(h){const want=c.vars.find(v=>v.hol===h);if(want)missing.push(want.name)}
     const cur=placed(c.k);if(cur&&cur.hol){const neutral=c.vars.find(v=>!v.hol&&S.fown[c.k]?.[v.k]);setFurn(c.k,neutral?neutral.k:'none')}
   }
+  {const G=S.garden;if(G&&G.deco){let ch=0;for(const k in G.deco){const want=h==='xmas'?'on':'off';if(G.deco[k]!==want){G.deco[k]=want;ch=1}if(want==='on')put.push(GDECO[k].name)}if(ch&&typeof renderGarden==='function'&&typeof inGarden!=='undefined'&&inGarden)renderGarden(true)}}
   rebuildSpots();FURN.forEach(c=>kickCats(c.k));
   return{put,missing};
 }

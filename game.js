@@ -123,7 +123,7 @@ function bfCall(){bfInit();const B=S.bf,now=Date.now();if(!letterRead())return;i
 function bfArrive(drop){
   const B=S.bf,now=Date.now();B.here=true;shoulderSpot(true);B.comingAt=0;B.until=0;B.outfit=pick(Object.keys(BF_OUTFITS));renderAnna();sfx('welcome');
   const today=new Date().toDateString();let gift='';
-  if(B.gift!==today){B.gift=today;const g=pick(['treats','catnip','clay']);
+  if(B.gift!==today){B.gift=today;const g=pick(['treats','catnip']);
     if(g==='treats'){S.treats=(S.treats||0)+3;gift=' and brought a bag of cat treats (+3)'}
     else if(g==='catnip'){gInit().catnip+=1;gift=' and brought a sprig of catnip'}
     else{const c=pick(CLAYS.filter(x=>!x.prem));S.zoom.clay[c.k]=(S.zoom.clay[c.k]||0)+2;gift=` and brought 2 blocks of ${c.name.toLowerCase()} clay`}}
@@ -142,7 +142,7 @@ With lots of love, Phoebs
 
 PS: You can now call me when you want me to join you on the couch.`;
 /* ===== Title screen: shown every time the game opens ===== */
-const GAME_VERSION='v1.7 · Dec 9';
+const GAME_VERSION='v1.9 · Dec 10';
 let titleUp=false,titleMode='start';const titleQ=[];
 const afterTitle=fn=>{if(titleUp)titleQ.push(fn);else fn()};
 function titleInstallStep(){return S.story.stage==='intro'&&!isApp()&&!inFrame&&!(S.install&&S.install.done)&&(phoneKind()!=='desktop'||installEvt)}
@@ -302,7 +302,7 @@ function updateOverlay(a){
 }
 
 /* ---------- behaviour ---------- */
-const busy=a=>['social','held','jump','tunnel','drag','lap','fall','askout','outside','bury','litter'].includes(a.state);
+const busy=a=>['social','held','jump','tunnel','drag','lap','fall','askout','outside','bury','litter','qhide'].includes(a.state);
 const awake=a=>a&&!['sleep'].includes(a.state);
 function decide(a){
   const c=catById(a.id);if(!c)return;a.reps=0;
@@ -619,7 +619,7 @@ function ovenLeftText(b,now){return now>=b.ready?'Open the oven to see what you 
 const SHOP_LV=[{n:0,name:'New customer'},{n:20,name:'Familiar face'},{n:50,name:'Regular'},{n:100,name:'Favourite customer'},{n:170,name:'Friend of the shop'},{n:260,name:'Practically family'}];
 const shopLvl=()=>{const b=S.zoom.bought||0;let l=0;SHOP_LV.forEach((x,i)=>{if(b>=x.n)l=i});return l};
 const STOCK_CAP=c=>{const l=shopLvl();return c.gold?1+(l>=5?1:0):c.prem?3+(l>=3?1:0)+(l>=5?1:0):6+(l>=2?2:0)+(l>=4?2:0)};
-let STOCK_TOTAL=18;const stockTotalCap=()=>40+shopLvl()*8,restockGap=()=>rand(60,90)*MIN*Math.pow(.9,shopLvl()),deliverySize=()=>{const l=shopLvl();return Math.round(rand(4,6))+l+(l>=4?1:0)};
+let STOCK_TOTAL=18;const stockTotalCap=()=>40+shopLvl()*8,restockGap=()=>rand(120,180)*MIN*Math.pow(.9,shopLvl()),deliverySize=()=>{const l=shopLvl();return Math.round(rand(4,6))+l+(l>=4?1:0)};
 function delivery(){let n=0;const k=deliverySize();for(let i=0;i<k;i++)n+=addStock();return n}
 const stockTotal=()=>CLAYS.reduce((n,c)=>n+(S.zoom.stock[c.k]||0),0);
 function addStock(){const el=CLAYS.filter(c=>(S.zoom.stock[c.k]||0)<STOCK_CAP(c));if(!el.length||stockTotal()>=stockTotalCap())return 0;const c=pick(el.flatMap(c=>c.prem?[c]:[c,c,c]));S.zoom.stock[c.k]=(S.zoom.stock[c.k]||0)+1;return 1}
@@ -701,7 +701,7 @@ function render(){
       body+=LITTER_TIERS.map(f=>`<div class="item"><svg class="pv" viewBox="0 0 30 34"><use href="#d-lit-${f.k}"/></svg><div class="it"><b>${f.name}</b><span>${f.desc} You have ${S.litterStock[f.k]}.</span></div>${coinBtn(`data-buylit="${f.k}"`,f.price,S.coins<f.price)}</div>`).join('');
       body+=`<div class="item"><svg class="pv" viewBox="-2 0 34 34"><use href="#d-treats"/></svg><div class="it"><b>Tuna treats</b><span>5 treats. Foodie strays find them irresistible. You have ${S.treats}.</span></div>${coinBtn('data-buytreats="1"',15,S.coins<15)}</div>`;
     }else if(shopTab==='clay'){
-      body+=`<p class="note">Each bake uses one block of every clay you pick, however many pairs it makes. New deliveries arrive every hour or so (next delivery in about ${fmtDur(Math.max(60,(S.zoom.restockAt-Date.now())/1000))}).</p><div class="item"><div class="it"><b>Clay shop: ${SHOP_LV[shopLvl()].name}</b><span>${shopLvl()<5?`The more clay you buy, the better they know you. Next: ${SHOP_LV[shopLvl()+1].name} (${(S.zoom.bought||0)} of ${SHOP_LV[shopLvl()+1].n} blocks bought).`:'They save the best clay for you.'}</span><div class="bar"><i style="width:${shopLvl()<5?Math.round(((S.zoom.bought||0)-SHOP_LV[shopLvl()].n)/(SHOP_LV[shopLvl()+1].n-SHOP_LV[shopLvl()].n)*100):100}%;background:#8fb9a8"></i></div></div></div>`+[...CLAYS].sort((x,y)=>((S.zoom.stock[y.k]||0)>0)-((S.zoom.stock[x.k]||0)>0)).map(c=>{const st=S.zoom.stock[c.k]||0;return`<div class="item${st?'':' soldout'}"><div class="clayblk${c.speck?' speck':''}" style="background:${c.c}"></div><div class="it"><b>${c.name}${c.prem?' <em class="tag">premium</em>':''}</b><span>You have ${S.zoom.clay[c.k]||0} · ${st?`${st} in the shop`:'sold out'}</span></div>${coinBtn(`data-buyclay="${c.k}"`,c.price,!st||S.coins<c.price,st?null:'Sold out')}</div>`}).join('');
+      body+=`<p class="note">Each bake uses one block of every clay you pick, however many pairs it makes. New deliveries arrive every two or three hours (next delivery in about ${fmtDur(Math.max(60,(S.zoom.restockAt-Date.now())/1000))}).</p><div class="item"><div class="it"><b>Clay shop: ${SHOP_LV[shopLvl()].name}</b><span>${shopLvl()<5?`The more clay you buy, the better they know you. Next: ${SHOP_LV[shopLvl()+1].name} (${(S.zoom.bought||0)} of ${SHOP_LV[shopLvl()+1].n} blocks bought).`:'They save the best clay for you.'}</span><div class="bar"><i style="width:${shopLvl()<5?Math.round(((S.zoom.bought||0)-SHOP_LV[shopLvl()].n)/(SHOP_LV[shopLvl()+1].n-SHOP_LV[shopLvl()].n)*100):100}%;background:#8fb9a8"></i></div></div></div>`+[...CLAYS].sort((x,y)=>((S.zoom.stock[y.k]||0)>0)-((S.zoom.stock[x.k]||0)>0)).map(c=>{const st=S.zoom.stock[c.k]||0;return`<div class="item${st?'':' soldout'}"><div class="clayblk${c.speck?' speck':''}" style="background:${c.c}"></div><div class="it"><b>${c.name}${c.prem?' <em class="tag">premium</em>':''}</b><span>You have ${S.zoom.clay[c.k]||0} · ${st?`${st} in the shop`:'sold out'}</span></div>${coinBtn(`data-buyclay="${c.k}"`,c.price,!st||S.coins<c.price,st?null:'Sold out')}</div>`}).join('');
       body+=`<div class="item"><div class="it"><b>Bigger Zoomies box</b><span>Keep up to 48 pairs instead of 24.</span></div>${coinBtn('data-buybox="1"',120,(S.zoom.boxCap||24)>=48||S.coins<120,(S.zoom.boxCap||24)>=48?'Owned':null)}</div><p class="note">Techniques: bought once, used forever. Fancier techniques add a little bake time.</p>`+TECHS.filter(t=>t.price).map(t=>{const own=S.zoom.techs[t.k];return`<div class="item"><div class="it"><b>${t.name}</b><span>${t.desc}</span></div>${coinBtn(`data-buytech="${t.k}"`,t.price,own||S.coins<t.price,own?'Owned':null)}</div>`}).join('');
     }else if(shopTab==='style'){
       body+=`<p class="note">Buy a style once, then switch between your styles any time for free.</p>`+Object.entries(STYLES).map(([cat,def])=>{
@@ -783,7 +783,7 @@ function render(){
     <div class="item"><div class="it"><b>Sound effects</b><span>Taps, coins, kibble, purrs.</span></div><button class="sm" data-act="sfx">${S.sfx!==false?'On':'Off'}</button></div>
     <div class="item"><div class="it"><b>Radio</b><span>${S.music?`Playing: ${esc(stationName())}`:'Off'}</span></div><button class="sm" data-act="radio">Open radio</button></div>
     <div class="item"><div class="it"><b>Preview time of day</b><span>Now showing: ${previewPhase||'real time'}.</span></div><button class="sm" data-act="phase">Cycle</button></div>
-    <div class="item"><div class="it"><b>Let it snow</b><span>Snow outside the window.</span></div><button class="sm" data-act="snow">${snowing?'On':'Off'}</button></div>
+    <div class="item"><div class="it"><b>Let it snow</b><span>Snow outside the window and in the garden. Stays as you set it.</span></div><button class="sm" data-act="snow">${snowing?'On':'Off'}</button></div>
     <div class="item"><div class="it"><b>Secret codes</b><span>Heard a secret word? Type it here.</span><form class="coderow" onsubmit="event.preventDefault();enterCode()"><input id="codein" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="Type a code…"><button class="sm" type="submit">Enter</button></form></div></div>
     ${showDev()?`<h3>Testing tools</h3><p class="note">For checking things quickly before the big day. We'll hide these in the gift version.</p>
     <div class="row2 wrap"><button class="sm ghost" data-act="t-coins">+500 coins</button><button class="sm ghost" data-act="t-ring">Ring the doorbell</button><button class="sm ghost" data-act="t-bake">Finish baking</button><button class="sm ghost" data-act="t-parcel">Deliver parcels now</button><button class="sm ghost" data-act="t-nami">Bring Nami's story now</button><button class="sm ghost" data-act="t-dirty">Dirty the litter</button><button class="sm ghost" data-act="t-potty">Cats need the litter box</button><button class="sm ghost" data-act="t-play">Make everyone playful</button><button class="sm ghost" data-act="t-groom">Mamos grooms Nami</button><button class="sm ghost" data-act="t-fight">Play fight</button><button class="sm ghost" data-act="t-bonus">Christmas bonus now</button><button class="sm ghost" data-act="t-daily">Daily surprise now</button><button class="sm ghost" data-act="t-order">New order now</button><button class="sm ghost" data-act="t-gift">Cat gift now</button><button class="sm ghost" data-act="t-jar">Fill the coin jar</button><button class="sm ghost" data-act="t-out">A cat wants to go out</button><button class="sm ghost" data-act="t-gvisit">Garden visitor now</button><button class="sm ghost" data-act="t-grow">Garden plants ready</button><button class="sm ghost" data-act="t-clay">Clay delivery now</button><button class="sm ghost" data-act="t-bf">He comes over now</button><button class="sm ghost" data-act="t-back">Outside cats come back</button><button class="sm ghost" data-act="t-income">Passive income: ${INCOME[S.incomeMode||0][0]}</button></div>`:''}
@@ -822,7 +822,7 @@ sheet.addEventListener('click',e=>{
   else if(d.buyfood){const f=FOOD_TIERS.find(x=>x.k===d.buyfood);buy(f.price,()=>{S.food[f.k]+=5;toast(`5 meals of ${f.name.toLowerCase()} added.`)})}
   else if(d.buylit){const f=LITTER_TIERS.find(x=>x.k===d.buylit);buy(f.price,()=>{S.litterStock[f.k]+=3;toast(`3 refills of ${f.name.toLowerCase()} added.`)})}
   else if(d.buytreats)buy(15,()=>{S.treats+=5;toast('5 tuna treats added.')});
-  else if(d.buyclay){const c=CLAYS.find(x=>x.k===d.buyclay);if(!(S.zoom.stock[c.k]>0))return toast('Sold out. A new delivery arrives every hour or so.');buy(c.price,()=>{S.zoom.stock[c.k]--;S.zoom.clay[c.k]=(S.zoom.clay[c.k]||0)+1;const l0=shopLvl();S.zoom.bought=(S.zoom.bought||0)+1;const l1=shopLvl();if(l1>l0)setTimeout(()=>toast(`The clay shop knows you well now: "${SHOP_LV[l1].name}". Deliveries come a little faster and the shelves hold more.`),300)})}
+  else if(d.buyclay){const c=CLAYS.find(x=>x.k===d.buyclay);if(!(S.zoom.stock[c.k]>0))return toast('Sold out. A new delivery arrives every two or three hours.');buy(c.price,()=>{S.zoom.stock[c.k]--;S.zoom.clay[c.k]=(S.zoom.clay[c.k]||0)+1;const l0=shopLvl();S.zoom.bought=(S.zoom.bought||0)+1;const l1=shopLvl();if(l1>l0)setTimeout(()=>toast(`The clay shop knows you well now: "${SHOP_LV[l1].name}". Deliveries come a little faster and the shelves hold more.`),300)})}
   else if(d.buytech){const t=TECHS.find(x=>x.k===d.buytech);buy(t.price,()=>{S.zoom.techs[t.k]=1;toast(`${t.name} unlocked!`)})}
   else if(d.style){const[cat,k]=d.style.split(':'),o=styleOpt(cat,k);if(S.styleOwned[cat]?.[k]){S.style[cat]=k;sfx('pop');renderRoom();render();save()}else buy(o.price,()=>{(S.styleOwned[cat]??={})[k]=1;S.style[cat]=k;toast(`${o.name} it is!`)})}
   else if(d.wear!==undefined){const k=d.wear,W=WARDROBE[wardTab];
@@ -833,7 +833,7 @@ sheet.addEventListener('click',e=>{
   else if(d.tech){zsel.tech=d.tech;render()}
   else if(d.catnip){giveCatnip(d.catnip)}
   else if(d.station||d.ctrack){try{audioInit();primePlayer()}catch(e){}if(d.ctrack){S.station='claude';S.ctrack=d.ctrack}else S.station=d.station;if(!S.music){S.music=true;startMusic();setTimeout(showSong,600)}else switchStation();save();setTimeout(render,800);render()}
-  else if(d.callback){const c=catById(d.callback);if(c&&c.outside){closeSheet();if(c.outside.phase==='back')letIn(c,true,false);else{sfx('pop');toast(`Pspspsps… ${c.name}!`);setTimeout(()=>{if(c.outside)letIn(c,Math.random()<.5,false)},1600)}}}
+  else if(d.callback){const c=catById(d.callback);if(c&&c.outside){closeSheet();if(c.outside.phase==='back')letIn(c,true,false);else{sfx('pop');toast(`Pspspsps… ${c.name}!`);setTimeout(()=>{if(c.outside)letIn(c,false,false)},1600)}}}
   else if(d.bake){zsel.bake=d.bake;sfx('pop');render()}
   else if(d.design){zsel.design=d.design;sfx('pop');render()}
   else if(d.ztheme){zsel.theme=d.ztheme;render()}
@@ -902,7 +902,10 @@ function makeEvent(){
   S.pending=ev;setupEvent(ev);chime();save();updateNotice();
 }
 function setupEvent(ev){ev.step=0;ev.trust=10+(ev.ret?18*ev.tries:0)+(ev.type==='shelter'?12:0)+(ev.gfed||0)*15;ev.hints=[];ev.react='';ev.opts=null}
-function scheduleNext(){S.nextEventAt=Date.now()+rand(5,9)*HOUR}
+/* new cats come less often the fuller the home: about 6 h with 1 cat, a day with 3, about 3 days with 5 */
+const ARRIVAL_HOURS=[5,7,12,24,40,72,110,160];
+const arrivalGap=()=>ARRIVAL_HOURS[Math.min(S.cats.length,ARRIVAL_HOURS.length-1)]*rand(.85,1.3)*HOUR;
+function scheduleNext(){S.nextEventAt=Date.now()+arrivalGap()}
 function noticeText(){if(!S.pending)return'';if(S.pending.story==='nami')return'Tiny squeaks outside…';return'Knock knock! Someone\'s at the door'}
 function updateNotice(){const n=$('#notice');n.hidden=!S.pending||tv||arranging;n.textContent=noticeText()}
 function hasNeed(n){return n==='catnip'?gInit().catnip>0:n==='treats'?S.treats>0:n==='food'?TIERS.some(t=>S.food[t]>0):n==='wand'?!!S.owned.wand:true}
@@ -1029,7 +1032,7 @@ $('#fsb').addEventListener('click',()=>{try{if(document.fullscreenElement)docume
 function goFull(){const d=document.documentElement;const fail=()=>toast('For true full screen, open the game link in Chrome or Safari.');
   try{if(d.requestFullscreen)d.requestFullscreen().catch(fail);else if(d.webkitRequestFullscreen)d.webkitRequestFullscreen();else fail()}catch(e){fail()}}
 function enterTV(){toggleGarden(false);tv=true;$('#toast').classList.remove('show');document.body.classList.add('tv');closeSheet();fit();updateNotice();updateTime();goFull();keepAwake();if(S.music){startMusic();setTimeout(showSong,1500)}$('#tvmusic').textContent=S.music?'Music off':'Music on';showTvBtns()}
-function exitTV(){tv=false;try{wl&&wl.release();wl=null}catch(e){}document.body.classList.remove('tv');fit();if(S.music)startMusic();updateNotice();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}setTimeout(flushToasts,500);if(S.pending)toastQ.unshift('Someone came by while you were watching.')}
+function exitTV(){try{if(typeof Q!=='undefined'){if(Q.on)qStop();qPanel(false)}}catch(e){}tv=false;try{wl&&wl.release();wl=null}catch(e){}document.body.classList.remove('tv');fit();if(S.music)startMusic();updateNotice();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}setTimeout(flushToasts,500);if(S.pending)toastQ.unshift('Someone came by while you were watching.')}
 function showTvBtns(){const b=$('#tvbtns');b.classList.add('show');clearTimeout(tvT);tvT=setTimeout(()=>b.classList.remove('show'),3500)}
 $('#stage').addEventListener('click',()=>{if(tv)showTvBtns()});$('#stage').addEventListener('mousemove',()=>{if(tv)showTvBtns()});
 $('#tvfull').addEventListener('click',e=>{e.stopPropagation();goFull();showTvBtns()});
@@ -1070,7 +1073,7 @@ function act(a){
   else if(a==='skiptrack'){skipTrack();setTimeout(render,600)}
   else if(a==='phase'){previewPhase=previewPhase===null?'day':previewPhase==='day'?'dusk':previewPhase==='dusk'?'night':null;updateTime();render()}
   else if(a==='gmenu'){gsel=null;openSheet('garden')}
-  else if(a==='snow'){snowing=!snowing;snowNext=Date.now()+600000;updateTime();render()}
+  else if(a==='snow'){snowing=!snowing;S.snowSet=snowing;save();updateTime();render()}
   else if(a==='t-clay'){let n=0;for(let i=0;i<3;i++)n+=delivery();S.zoom.restockAt=Date.now()+restockGap();toast(n?'A clay delivery just arrived at the shop.':'The clay shop shelves are already full.');render();save()}
   else if(a==='t-coins'){S.coins+=500;hud();render();save()}
   else if(a==='t-ring'){if(S.story.stage!=='done')return toast('Finish the story first (Mamos and Nami).');closeSheet();if(!S.pending)makeEvent();openEvent()}
@@ -1170,7 +1173,6 @@ function tick(){
   const secs=gap;simulate(secs,false);
   {const nw=Date.now();for(const c of S.cats)updateNeeds(c,A.get(c.id),nw);promoTick(nw);ordersTick(nw);gardenTick(nw);bfTick(nw);giftsTick(secs);outdoorTick(nw,secs);renderJar()}
   for(const a of A.values())updateOverlay(a);
-  if(now>snowNext){snowing=Math.random()<.45;snowNext=now+rand(180,420)*1000;updateTime()}
   const due=S.pens.orders.filter(o=>o.at<=now);if(due.length){S.pens.orders=S.pens.orders.filter(o=>o.at>now);S.pens.parcels+=due.length;renderRoom();sfx('parcel');if(!tv&&!sheet.classList.contains('open'))panTo(PARCEL_POS.x);toast('A parcel arrived! Tap it to unbox your pen.')}
   for(const b of S.zoom.batches)if(now>=b.ready&&!b.told){b.told=1;renderRoom();sfx('ding');toast('Your Zoomies are ready! Tap the craft table.')}
   restockTick(now);if(view==='zoomies')for(const b of S.zoom.batches){const el=document.querySelector(`[data-ovenleft="${b.id}"]`);if(!el)continue;if(now<b.ready)el.textContent=ovenLeftText(b,now);else if(!b.shown){b.shown=1;render()}}
@@ -1205,6 +1207,8 @@ function tick(){
   S.wardrobe.hair.wavy=1;S.wardrobe.hcolor.ombre=1;if(!S.hairReal){S.hairReal=1;if(S.outfit.hair==='long'&&S.outfit.hcolor==='blonde'){S.outfit.hair='wavy';S.outfit.hcolor='ombre'}}
   S.zoom.batches??=(S.zoom.batch?[Object.assign(S.zoom.batch,{id:'b0'})]:[]);delete S.zoom.batch;{const nw=Date.now();for(const b of S.zoom.batches){b.secs??=300;if(b.start>nw){b.ready=nw+(b.ready-b.start);b.start=nw}b.start??=b.ready-b.secs*1000;b.used??=[...b.clays];b.bake??=b.secs>=20000?'long':b.secs>=3000?'medium':'quick';delete b.style;delete b.focus}restockTick(nw)}S.zoom.boxCap??=24;S.jar??=0;S.promo??={n:5,at:0};S.tasks??={};S.orders??=[];S.gifts??=[];S.furn.jar??={v:'small'};(S.fown.jar??={}).small=1;
   for(const o of S.orders||[])if(o.req&&o.req.q)delete o.req.q;
+  snowing=S.snowSet!==false;
+  if(!S.arrFix1){S.arrFix1=1;if(S.story.stage==='done'&&!S.pending)S.nextEventAt=Math.max(S.nextEventAt||0,Date.now()+arrivalGap())}
   if(!S.coatFix1){S.coatFix1=1;const seen=new Set();for(const c of S.cats){if(c.story||c.coat==='mamos'||c.coat==='nami'){seen.add(c.coat);continue}if(seen.has(c.coat)&&COAT_ALT[c.coat]){const alt=COAT_ALT[c.coat].find(k=>!seen.has(k));if(alt)c.coat=alt}seen.add(c.coat)}}
   if(!S.care1)S.care1=S.story.stage!=='intro'?{due:1}:{done:1};
   S.v=6;S.furn.litter1??={v:'tray',x:470,y:291};S.furn.bowl??={v:'bowl',x:214,y:286};(S.fown.bowl??={}).bowl=1;

@@ -89,60 +89,129 @@ function gardenTap(k,h){
 
 /* ---------- drawing ---------- */
 const GPAL={
-  day:{s1:'#a7d3f0',s2:'#eef6fb',h2:'#d3e1ee',h1:'#e6eef6',pine:'#7aa596',snow:'#f8fbff',snow2:'#e2ecf6',wall:'#efd6c2',wall2:'#e2c3ab',wood:'#c99a6b',wood2:'#a87650',glass:'#d6e8f2',glow:0},
-  dusk:{s1:'#7d6fb0',s2:'#f4b38f',h2:'#cdbdd6',h1:'#e2d3e2',pine:'#62708c',snow:'#f4eaf0',snow2:'#dccfe0',wall:'#dcbcb0',wall2:'#c9a69c',wood:'#a98370',wood2:'#86634f',glass:'#ffd99a',glow:.6},
-  night:{s1:'#141a3d',s2:'#353a72',h2:'#47507f',h1:'#5a6493',pine:'#26355a',snow:'#aeb9dc',snow2:'#94a2cb',wall:'#7a6a7a',wall2:'#685a6b',wood:'#6f5a66',wood2:'#55444f',glass:'#ffcf7a',glow:1}};
+  day:{s1:'#9fcdee',s2:'#f3f8fc',h3:'#dbe6f1',h2:'#cddcea',h1:'#e4edf6',pine:'#6f9d8c',pine2:'#55806f',snow:'#fbfdff',snow2:'#e1eaf5',shade:'#c9d6e8',wall:'#f0d8c5',wall2:'#ddbfa7',line:'#d4b39a',wood:'#cf9f6f',wood2:'#a7754d',woodL:'#e3b98b',glass:'#d6e8f2',stone:'#b9c0cb',glow:0},
+  dusk:{s1:'#7a6cb0',s2:'#f6b892',h3:'#d9c3d6',h2:'#c9b6d3',h1:'#e3d3e3',pine:'#5d6b8a',pine2:'#4a5673',snow:'#f6ecf2',snow2:'#ddd0e2',shade:'#cdbfd8',wall:'#ddbfb3',wall2:'#c8a69c',line:'#bf9c92',wood:'#ad8673',wood2:'#86634f',woodL:'#c49f8a',glass:'#ffd99a',stone:'#a9a3b6',glow:.6},
+  night:{s1:'#151b40',s2:'#3a3f78',h3:'#4b5385',h2:'#434b7c',h1:'#59639a',pine:'#283a60',pine2:'#1e2c4b',snow:'#b6c1e2',snow2:'#9aa8d0',shade:'#8796c2',wall:'#7d6d7e',wall2:'#695b6c',line:'#625466',wood:'#73606b',wood2:'#574651',woodL:'#86717c',glass:'#ffcf7a',stone:'#7f86a4',glow:1}};
 function gardenBg(ph){
-  const P=GPAL[ph],night=ph==='night';let s=`<defs><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.s1}"/><stop offset="1" stop-color="${P.s2}"/></linearGradient>
-  <radialGradient id="gwarm"><stop offset="0" stop-color="#ffc977" stop-opacity=".55"/><stop offset="1" stop-color="#ffc977" stop-opacity="0"/></radialGradient></defs>
+  const P=GPAL[ph],night=ph==='night',day=ph==='day';
+  let s=`<defs>
+  <linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.s1}"/><stop offset="1" stop-color="${P.s2}"/></linearGradient>
+  <radialGradient id="gwarm"><stop offset="0" stop-color="#ffc977" stop-opacity=".6"/><stop offset="1" stop-color="#ffc977" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gglow"><stop offset="0" stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="ghaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.s2}" stop-opacity="0"/><stop offset="1" stop-color="${P.s2}" stop-opacity=".7"/></linearGradient>
+  <linearGradient id="gground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.snow2}"/><stop offset=".25" stop-color="${P.snow}"/><stop offset="1" stop-color="${P.snow2}"/></linearGradient>
+  <linearGradient id="gpick" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${P.wood2}"/><stop offset=".35" stop-color="${P.woodL}"/><stop offset="1" stop-color="${P.wood}"/></linearGradient>
+  <linearGradient id="gtrunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${P.wood2}"/><stop offset=".45" stop-color="${P.wood}"/><stop offset="1" stop-color="${P.wood2}"/></linearGradient>
+  <linearGradient id="gwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.wall2}"/><stop offset=".3" stop-color="${P.wall}"/><stop offset="1" stop-color="${P.wall2}"/></linearGradient>
+  <linearGradient id="gpipe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8892"/><stop offset=".4" stop-color="#c3cad2"/><stop offset="1" stop-color="#8d96a0"/></linearGradient>
+  <linearGradient id="gglass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${P.glass}"/><stop offset="1" stop-color="${P.glow?'#ffb866':'#b9d3e6'}"/></linearGradient>
+  <linearGradient id="gplank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.woodL}"/><stop offset="1" stop-color="${P.wood2}"/></linearGradient>
+  <linearGradient id="groof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9694a"/><stop offset="1" stop-color="#8e4a31"/></linearGradient>
+  <radialGradient id="gshadow"><stop offset="0" stop-color="${P.shade}" stop-opacity=".9"/><stop offset="1" stop-color="${P.shade}" stop-opacity="0"/></radialGradient>
+  </defs>
   <rect x="-700" y="-600" width="1940" height="820" fill="url(#gsky)"/>`;
-  if(night){const st=[[160,20],[230,48],[300,14],[350,60],[420,30],[500,52],[560,18],[620,40],[200,90],[460,95],[700,70],[-60,40],[90,-20],[380,-30]];s+=st.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?.9:1.4}" fill="#fff" opacity="${i%2?.6:.9}"/>`).join('')+`<path d="M336 29 A13 13 0 1 0 343 52 A10.5 10.5 0 1 1 336 29Z" fill="#fff6d8"/>`}
-  else if(ph==='day')s+=`<circle cx="420" cy="46" r="16" fill="#fff8dc" opacity=".9"/>`;
-  s+=`<path d="M-700 168 Q-400 132 -100 160 Q120 120 300 150 Q470 126 640 152 Q900 130 1240 160 V260 H-700Z" fill="${P.h2}"/>
-  <path d="M-700 186 Q-300 160 60 182 Q260 160 470 178 Q760 158 1240 182 V260 H-700Z" fill="${P.h1}"/>`;
-  const pine=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 -40 L13 -14 H7 L17 4 H-17 L-7 -14 H-13Z" fill="${P.pine}"/><path d="M0 -40 L6 -28 L2 -27 L0 -31 L-2 -27 L-6 -28Z M-9 -14 h5 l-2 -3z M5 -14 h5 l-3 -3z" fill="${P.snow}"/><rect x="-2" y="4" width="4" height="5" fill="${P.wood2}"/></g>`;
-  s+=[[180,176,.8],[214,172,1],[392,168,.9],[610,172,1],[660,176,.8],[-120,170,1],[-60,174,.8],[820,172,.9]].map(a=>pine(...a)).join('');
-  /* fence */
-  let pk='';for(let x=128;x<1240;x+=16)pk+=`<path d="M${x} 210 V172 l5 -5 l5 5 V210Z" fill="${P.wood}"/><ellipse cx="${x+5}" cy="168.6" rx="5.6" ry="2" fill="${P.snow}"/>`;
-  s+=`<rect x="128" y="178" width="1112" height="4" fill="${P.wood2}"/><rect x="128" y="196" width="1112" height="4" fill="${P.wood2}"/>${pk}`;
-  /* ground */
-  s+=`<path d="M-700 210 Q-200 202 140 208 Q330 214 520 204 Q800 198 1240 208 V900 H-700Z" fill="${P.snow}"/>
-  <ellipse cx="270" cy="292" rx="210" ry="14" fill="${P.snow2}" opacity=".6"/><ellipse cx="520" cy="240" rx="90" ry="8" fill="${P.snow2}" opacity=".5"/>`;
-  /* big tree */
-  s+=`<g><path d="M480 262 C484 220 478 170 486 110 L494 110 C490 170 496 220 494 262Z" fill="${P.wood2}"/>
-  <path d="M486 170 C470 150 452 146 436 132 M489 140 C506 120 520 114 540 100 M487 200 C470 192 456 188 444 176 M491 120 C484 96 474 84 466 66 M492 186 C508 176 520 172 534 166" stroke="${P.wood2}" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <path d="M440 131 q8 -4 16 2 M520 112 q8 -5 18 -10 M448 177 q8 -4 14 0 M468 68 q5 -2 8 4 M512 174 q10 -5 20 -6" stroke="${P.snow}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <ellipse cx="487" cy="263" rx="20" ry="4" fill="${P.snow2}"/></g>`;
-  /* house wall with the window the cats use, and a drainpipe */
-  s+=`<rect x="-700" y="-600" width="835" height="900" fill="${P.wall}"/><rect x="128" y="-600" width="7" height="900" fill="${P.wall2}"/>
-  <rect x="-700" y="262" width="835" height="40" fill="${P.wall2}"/><path d="M-700 262 H135" stroke="${P.wood2}" stroke-width="1" opacity=".4"/>
-  <rect x="118" y="-600" width="6" height="866" fill="#9aa3ad"/><rect x="116" y="40" width="10" height="4" rx="1" fill="#848d97"/><rect x="116" y="150" width="10" height="4" rx="1" fill="#848d97"/>`;
-  s+=`<path d="M-700 266 Q-300 260 60 266 Q110 268 150 262 L150 300 V900 H-700Z" fill="${P.snow}"/>`;
-  if(P.glow)s+=`<ellipse cx="86" cy="280" rx="74" ry="14" fill="url(#gwarm)" opacity="${P.glow}"/><path d="M52 142 L40 268 H130 L112 142Z" fill="#ffd98a" opacity="${.08*P.glow}"/>`;
-  s+=`<rect x="46" y="74" width="68" height="66" rx="4" fill="#f8f1e8"/><rect x="51" y="79" width="58" height="56" rx="2" fill="${P.glass}"/>
-  ${P.glow?`<rect x="51" y="79" width="58" height="56" rx="2" fill="#ffe7b0" opacity="${.4*P.glow}"/>`:'<path d="M56 130 L80 82 H90 L66 130Z" fill="#fff" opacity=".35"/>'}
-  <rect x="78" y="79" width="4" height="56" fill="#f8f1e8"/><rect x="51" y="105" width="58" height="4" fill="#f8f1e8"/>
-  <rect x="40" y="136" width="80" height="7" rx="2" fill="#e8dccd"/><path d="M42 136 q8 -4 16 -1 q10 -3 20 0 q12 -4 22 -1 q8 -3 18 1Z" fill="${P.snow}"/>`;
-  /* planter box */
-  s+=`<rect x="198" y="249" width="144" height="24" rx="3" fill="${P.wood}"/><rect x="198" y="249" width="144" height="5" rx="2" fill="${P.wood2}"/>
-  <path d="M206 262 h128" stroke="${P.wood2}" stroke-width="1" opacity=".5"/><rect x="202" y="246" width="136" height="6" rx="2" fill="#6b4a35"/>
-  <path d="M198 251 q4 -5 10 -2 M332 249 q6 -4 10 1" stroke="${P.snow}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-  /* cat house */
-  s+=`<g data-hit="ghouse"><ellipse cx="433" cy="279" rx="30" ry="4" fill="${P.snow2}"/><rect x="410" y="244" width="46" height="34" rx="3" fill="${P.wood}"/>
-  <path d="M404 247 L433 222 L462 247Z" fill="#a5603d"/><path d="M404 247 L433 222 L462 247 L458 247 L433 227 L408 247Z" fill="${P.snow}"/><path d="M411 241 q22 -26 44 0" stroke="${P.snow}" stroke-width="0" fill="none"/>
-  <path d="M424 278 V266 a9 9 0 0 1 18 0 V278Z" fill="#3c2a22"/><path d="M424 278 q4 -4 8 -1 q5 -3 10 1Z" fill="#e5c26a"/>
-  <rect x="417" y="250" width="32" height="7" rx="2" fill="#fbf3e6" opacity=".9"/><text x="433" y="255.6" text-anchor="middle" font-size="5.4" font-weight="700" fill="#a5603d">CATS</text></g>`;
+  /* sky details */
+  if(night){
+    const st=[[160,20],[230,48],[300,14],[350,60],[420,30],[500,52],[560,18],[620,40],[200,90],[460,95],[700,70],[-60,40],[90,-20],[380,-30],[260,-10],[540,80],[640,-6],[30,60],[-20,-40],[720,20],[190,-34],[470,-18]];
+    s+=st.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${[.7,1,1.5][i%3]}" fill="#fff" opacity="${[.5,.75,.95][i%3]}"/>`).join('');
+    s+=[[250,30],[600,60],[-30,10]].map(([x,y])=>`<path d="M${x} ${y-4} L${x+.8} ${y-.8} L${x+4} ${y} L${x+.8} ${y+.8} L${x} ${y+4} L${x-.8} ${y+.8} L${x-4} ${y} L${x-.8} ${y-.8}Z" fill="#fff" opacity=".9"/>`).join('');
+    s+=`<circle cx="340" cy="40" r="34" fill="url(#gglow)"/><path d="M336 25 A15 15 0 1 0 345 53 A12 12 0 1 1 336 25Z" fill="#fff4d0"/><circle cx="333" cy="44" r="1.6" fill="#efe2b8" opacity=".7"/><circle cx="338" cy="35" r="1" fill="#efe2b8" opacity=".7"/>`;
+  }else{
+    if(day)s+=`<circle cx="420" cy="46" r="40" fill="url(#gglow)"/><circle cx="420" cy="46" r="15" fill="#fffbe8"/>`;
+    else s+=`<circle cx="430" cy="150" r="70" fill="url(#gwarm)" opacity=".7"/><circle cx="430" cy="150" r="14" fill="#ffe3b0" opacity=".9"/>`;
+    const cloud=(x,y,k,o)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" opacity="${o}"><ellipse cx="0" cy="0" rx="22" ry="8"/><ellipse cx="-10" cy="-5" rx="11" ry="8"/><ellipse cx="8" cy="-8" rx="13" ry="10"/><ellipse cx="20" cy="-2" rx="10" ry="6"/></g>`;
+    s+=cloud(230,52,1,day?.85:.45)+cloud(560,28,.8,day?.75:.4)+cloud(40,70,.7,day?.7:.35)+cloud(760,60,1.1,day?.7:.35);
+  }
+  /* layered hills with haze */
+  s+=`<path d="M-700 150 Q-450 118 -180 146 Q60 112 280 140 Q470 112 680 142 Q930 118 1240 146 V260 H-700Z" fill="${P.h3}"/>
+  <path d="M-700 168 Q-400 136 -100 162 Q120 126 300 152 Q470 130 640 156 Q900 134 1240 162 V260 H-700Z" fill="${P.h2}"/>
+  <rect x="-700" y="120" width="1940" height="60" fill="url(#ghaze)"/>
+  <path d="M-700 188 Q-300 162 60 184 Q260 164 470 180 Q760 160 1240 184 V260 H-700Z" fill="${P.h1}"/>`;
+  /* layered pines with snow on every tier */
+  const pine=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-2" y="2" width="4" height="7" fill="${P.wood2}"/>
+    <path d="M0 -44 L9 -30 L5 -30 L13 -16 L8 -16 L18 2 H-18 L-8 -16 L-13 -16 L-5 -30 L-9 -30Z" fill="${P.pine}"/>
+    <path d="M0 -44 L9 -30 L5 -30 L13 -16 L8 -16 L18 2 H0Z" fill="${P.pine2}" opacity=".55"/>
+    <path d="M0 -44 L5 -36 L2 -35 L0 -38 L-2 -35 L-5 -36Z M-9 -30 q4 3 9 0 q5 3 9 0 l-1.5 -2.5 q-3.5 2 -7.5 0 q-4 2 -7.5 0z M-13 -16 q6 3.5 13 0 q7 3.5 13 0 l-2 -3 q-5 2.6 -11 0 q-6 2.6 -11 0z M-18 2 q9 3 18 0 q9 3 18 0 l-2 -3 q-7 2.4 -16 0 q-9 2.4 -16 0z" fill="${P.snow}"/></g>`;
+  s+=[[150,182,.62],[180,178,.8],[214,174,1],[246,180,.7],[392,170,.9],[420,178,.66],[590,178,.74],[610,174,1],[660,178,.8],[-150,174,.7],[-120,172,1],[-60,176,.8],[820,174,.9],[860,180,.7]].map(a=>pine(...a)).join('');
+  /* fence: shaded pickets, rails, snow caps and a soft shadow on the snow */
+  let pk='';for(let x=128;x<1240;x+=16){const h=(x*7)%5;pk+=`<path d="M${x} 210 V173 Q${x} 167.5 ${x+5} 166 Q${x+10} 167.5 ${x+10} 173 V210Z" fill="url(#gpick)"/><path d="M${x+.8} 172 Q${x+5} ${164.6-h*.2} ${x+9.2} 172 Q${x+9.6} 169 ${x+5} 168.4 Q${x+.4} 169 ${x+.8} 172Z" fill="${P.snow}"/><path d="M${x+9.2} 175 V209" stroke="${P.wood2}" stroke-width=".8" opacity=".5"/>`}
+  s+=`<rect x="128" y="178" width="1112" height="4.5" fill="${P.wood2}"/><rect x="128" y="178" width="1112" height="1.2" fill="${P.woodL}" opacity=".7"/>
+  <rect x="128" y="196" width="1112" height="4.5" fill="${P.wood2}"/><rect x="128" y="196" width="1112" height="1.2" fill="${P.woodL}" opacity=".7"/>${pk}
+  <path d="M128 177.6 h1112" stroke="${P.snow}" stroke-width="1.6" stroke-dasharray="11 5" opacity=".9"/>`;
+  /* ground: soft drifts, blue shadows, a stepping-stone path and paw prints */
+  s+=`<path d="M-700 210 Q-200 202 140 208 Q330 214 520 204 Q800 198 1240 208 V900 H-700Z" fill="url(#gground)"/>
+  <path d="M128 209 Q600 214 1240 209 V216 Q600 220 128 215Z" fill="${P.shade}" opacity=".45"/>
+  <ellipse cx="270" cy="296" rx="230" ry="16" fill="${P.snow2}" opacity=".55"/><ellipse cx="600" cy="236" rx="110" ry="9" fill="${P.snow2}" opacity=".45"/>
+  <path d="M170 232 q40 -10 90 -2 q50 -8 100 2" stroke="#fff" stroke-width="2" fill="none" opacity="${night?.25:.7}" stroke-linecap="round"/>
+  <path d="M380 290 q60 -12 130 -2" stroke="#fff" stroke-width="2" fill="none" opacity="${night?.25:.7}" stroke-linecap="round"/>`;
+  s+=[[176,292],[214,286],[356,283],[372,292]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><ellipse rx="${9-i%2}" ry="3.2" fill="${P.stone}"/><ellipse cy="-.9" rx="${8-i%2}" ry="2.2" fill="${P.snow}" opacity=".85"/></g>`).join('');
+  s+=`<g fill="${P.shade}" opacity=".55">${[[560,232],[572,240],[586,246],[598,255],[612,262],[626,270]].map(([x,y],i)=>`<g transform="translate(${x+(i%2?5:0)} ${y})"><ellipse rx="2.2" ry="1.5"/><circle cx="-2" cy="-2.4" r=".8"/><circle cx="0" cy="-3" r=".8"/><circle cx="2" cy="-2.4" r=".8"/></g>`).join('')}</g>`;
+  if(day)s+=`<g fill="#fff">${[[240,224],[300,240],[520,226],[660,250],[150,250],[700,232]].map(([x,y])=>`<path d="M${x} ${y-2.4} l.6 1.8 1.8 .6 -1.8 .6 -.6 1.8 -.6 -1.8 -1.8 -.6 1.8 -.6z"/>`).join('')}</g>`;
+  /* big tree: tapered trunk, bark, branches with snow */
+  s+=`<g><ellipse cx="487" cy="265" rx="34" ry="6" fill="url(#gshadow)"/>
+  <path d="M476 266 C482 262 482 230 480 200 C478 170 484 140 486 110 L493 110 C492 140 497 172 496 202 C495 232 494 262 500 266 Z" fill="url(#gtrunk)"/>
+  <path d="M484 250 q2 -10 0 -20 M490 220 q-2 -12 0 -24 M486 180 q2 -8 0 -16 M491 150 q-1.5 -8 0 -14" stroke="${P.wood2}" stroke-width="1" fill="none" opacity=".7" stroke-linecap="round"/>
+  <path d="M486 170 C470 150 452 146 436 132 M489 140 C506 120 520 114 540 100 M487 200 C470 192 456 188 444 176 M491 120 C484 96 474 84 466 66 M492 186 C508 176 520 172 534 166" stroke="${P.wood2}" stroke-width="4.4" fill="none" stroke-linecap="round"/>
+  <path d="M486 170 C470 150 452 146 436 132 M489 140 C506 120 520 114 540 100 M487 200 C470 192 456 188 444 176 M491 120 C484 96 474 84 466 66 M492 186 C508 176 520 172 534 166" stroke="${P.wood}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8" transform="translate(0 -.8)"/>
+  <path d="M452 145 l-6 -10 M520 113 l2 -10 M458 186 l-4 -8 M476 84 l6 -6 M516 173 l2 -8 M440 133 l-6 2 M538 101 l6 -4" stroke="${P.wood2}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <path d="M440 131 q8 -4 16 2 M520 112 q8 -5 18 -10 M448 177 q8 -4 14 0 M468 68 q5 -2 8 4 M512 174 q10 -5 20 -6 M486 110 q3 -3 7 0" stroke="${P.snow}" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M470 266 q8 -6 17 -4 q9 -2 19 4" fill="${P.snow}"/></g>`;
+  /* house wall: clapboard siding, corner trim, stone base, drainpipe */
+  let boards='';for(let y=-590;y<262;y+=13)boards+=`<path d="M-700 ${y} H128" stroke="${P.line}" stroke-width="1.1" opacity=".55"/><path d="M-700 ${y+1.3} H128" stroke="#fff" stroke-width=".6" opacity=".18"/>`;
+  s+=`<rect x="-700" y="-600" width="835" height="900" fill="url(#gwall)"/>${boards}
+  <rect x="124" y="-600" width="11" height="866" fill="${P.wall}"/><rect x="124" y="-600" width="2" height="866" fill="${P.line}" opacity=".7"/><rect x="133" y="-600" width="2" height="866" fill="${P.line}" opacity=".9"/>
+  <rect x="-700" y="256" width="835" height="44" fill="${P.stone}"/>`;
+  let stones='';for(let r=0;r<2;r++)for(let x=-700+(r?14:0);x<135;x+=28)stones+=`<rect x="${x+1}" y="${257+r*12}" width="26" height="10.5" rx="3" fill="${r?P.stone:P.snow2}" opacity="${r?.9:.55}"/>`;
+  s+=stones+`<rect x="-700" y="255" width="835" height="2" fill="${P.wall2}"/>
+  `;
+  s+=`<path d="M-700 268 Q-300 262 60 268 Q110 270 150 264 L150 300 V900 H-700Z" fill="url(#gground)"/><path d="M-700 268 Q-300 262 60 268 Q110 270 150 264" stroke="#fff" stroke-width="1.6" fill="none" opacity=".6"/>`;
+  if(P.glow)s+=`<ellipse cx="86" cy="282" rx="80" ry="15" fill="url(#gwarm)" opacity="${P.glow}"/><path d="M52 142 L36 272 H134 L112 142Z" fill="#ffd98a" opacity="${.09*P.glow}"/>`;
+  /* window with depth, a peek of the pink curtains inside, and a snowy sill */
+  s+=`<rect x="42" y="70" width="76" height="74" rx="5" fill="${P.wall2}" opacity=".7"/>
+  <rect x="45" y="73" width="70" height="68" rx="4" fill="#fbf5ec"/><rect x="51" y="79" width="58" height="56" rx="2" fill="url(#gglass)"/>
+  ${P.glow?`<rect x="51" y="79" width="58" height="56" rx="2" fill="#ffe2a0" opacity="${.45*P.glow}"/>`:'<path d="M56 132 L80 82 H90 L66 132Z" fill="#fff" opacity=".4"/><path d="M86 132 L100 104 H105 L91 132Z" fill="#fff" opacity=".3"/>'}
+  <path d="M51 79 h11 q-3 26 1 56 h-12z" fill="#e8a3ae" opacity=".95"/><path d="M109 79 h-11 q3 26 -1 56 h12z" fill="#e8a3ae" opacity=".95"/><path d="M53 79 q2 28 0 56 M107 79 q-2 28 0 56" stroke="#cf8492" stroke-width="1" fill="none"/>
+  <rect x="78" y="79" width="4" height="56" fill="#fbf5ec"/><rect x="51" y="105" width="58" height="4" fill="#fbf5ec"/>
+  <rect x="45" y="73" width="70" height="68" rx="4" fill="none" stroke="${P.line}" stroke-width="1" opacity=".6"/>
+  <rect x="38" y="138" width="84" height="8" rx="2" fill="#efe4d6"/><rect x="38" y="144" width="84" height="2.5" fill="${P.wall2}" opacity=".8"/><path d="M40 138.5 q8 -5 16 -1.5 q10 -4 20 0 q12 -5 22 -1.5 q9 -4 22 1.5Z" fill="${P.snow}"/>
+  <path d="M60 146.5 v4 M76 146.5 v6 M96 146.5 v3.5 M108 146.5 v5" stroke="${P.snow}" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>`;
+  /* planter box: planks, brackets, soil, snow puffs */
+  s+=`<ellipse cx="270" cy="275" rx="82" ry="5" fill="url(#gshadow)"/>
+  <rect x="198" y="249" width="144" height="25" rx="3" fill="url(#gplank)"/>
+  <path d="M198 257.5 h144 M198 265.5 h144" stroke="${P.wood2}" stroke-width=".9" opacity=".6"/>
+  <path d="M214 251 q3 4 0 8 M262 259 q3 4 0 7 M300 251 q3 4 0 8 M330 267 q2 3 0 6" stroke="${P.wood2}" stroke-width=".7" fill="none" opacity=".5"/>
+  <rect x="198" y="249" width="5" height="25" fill="#8c9096"/><rect x="337" y="249" width="5" height="25" fill="#8c9096"/><circle cx="200.5" cy="253" r=".9" fill="#c9ced4"/><circle cx="200.5" cy="270" r=".9" fill="#c9ced4"/><circle cx="339.5" cy="253" r=".9" fill="#c9ced4"/><circle cx="339.5" cy="270" r=".9" fill="#c9ced4"/>
+  <rect x="202" y="245.5" width="136" height="6" rx="2.5" fill="#6b4a35"/><g fill="#5a3c2a">${[210,224,240,258,276,292,308,326].map((x,i)=>`<circle cx="${x}" cy="${247.6+(i%2)}" r=".9"/>`).join('')}</g>
+  <path d="M196 250 q4 -6 11 -2.5 q3 -2 5 1 Z M330 249 q6 -5 12 1 Z" fill="${P.snow}"/>`;
+  /* cat house: planks, shingled snowy roof, cushion inside */
+  s+=`<g data-hit="ghouse"><ellipse cx="433" cy="281" rx="38" ry="6" fill="url(#gshadow)"/>
+  <rect x="410" y="244" width="46" height="35" rx="3" fill="url(#gplank)"/><path d="M410 253 h46 M410 262 h46 M410 271 h46" stroke="${P.wood2}" stroke-width=".8" opacity=".55"/>
+  <path d="M424 279 V266 a9 9 0 0 1 18 0 V279Z" fill="#3a2820"/><path d="M425.5 279 V266.5 a7.5 7.5 0 0 1 15 0 V279Z" fill="#2c1e18"/><path d="M425 279 q4 -5 8 -1.6 q5 -3.6 9 1.6Z" fill="#e8a3ae"/>
+  <path d="M403 248 L433 221 L463 248Z" fill="url(#groof)"/>${[0,1,2].map(r=>`<path d="M${408+r*5} ${244-r*5.6} H${458-r*5}" stroke="#7a3d27" stroke-width=".8" stroke-dasharray="5 1.5" opacity=".7"/>`).join('')}
+  <path d="M401.5 249 Q404.5 245.6 408 247.4 L433 221.6 L458 247.4 Q461.5 245.6 464.5 249 L461.5 250.4 Q458.5 248.6 456 250.6 L433 227.6 L410 250.6 Q407.5 248.6 404.5 250.4Z" fill="${P.snow}"/>
+  <path d="M410 251.5 v2.6 M456 251.5 v2.2" stroke="${P.snow}" stroke-width="1.1" stroke-linecap="round"/>
+  <rect x="417" y="250.5" width="32" height="7" rx="2" fill="#fbf3e6" opacity=".95"/><text x="433" y="256" text-anchor="middle" font-size="5.4" font-weight="700" fill="#a5603d" font-family="Nunito,Poppins,sans-serif">CATS</text></g>`;
   return s;
 }
 function gardenDeco(ph){
   const D=S.garden.deco||{},night=ph==='night';let s='';
-  if(D.wreath==='on')s+=`<g transform="translate(80 107)"><circle r="9" fill="none" stroke="#3f7a52" stroke-width="5"/><circle r="9" fill="none" stroke="#5c9b6c" stroke-width="2" stroke-dasharray="2 3"/>${[0,60,120,180,240,300].map(a=>`<circle cx="${(9*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(9*Math.sin(a*Math.PI/180)).toFixed(1)}" r="1.3" fill="#d9434f"/>`).join('')}<path d="M-4 8 l4 -3 4 3 -2 5 -2 -3 -2 3z" fill="#d9434f"/></g>`;
+  if(D.wreath==='on'){let lv='';for(let a=0;a<360;a+=20){const r=a*Math.PI/180,x=(9*Math.cos(r)).toFixed(1),y=(9*Math.sin(r)).toFixed(1);lv+=`<ellipse cx="${x}" cy="${y}" rx="4.2" ry="2.2" transform="rotate(${a+60} ${x} ${y})" fill="${a%40?'#3f7a52':'#5c9b6c'}"/>`}
+    s+=`<g transform="translate(80 107)"><circle r="9" fill="none" stroke="#2f5f3f" stroke-width="5.5"/>${lv}${[15,80,140,200,260,320].map(a=>{const r=a*Math.PI/180;return`<circle cx="${(9.4*Math.cos(r)).toFixed(1)}" cy="${(9.4*Math.sin(r)).toFixed(1)}" r="1.5" fill="#d9434f"/><circle cx="${(9.4*Math.cos(r)-.4).toFixed(1)}" cy="${(9.4*Math.sin(r)-.5).toFixed(1)}" r=".5" fill="#fff" opacity=".7"/>`}).join('')}
+    <path d="M0 9 l-6 -3 v6z M0 9 l6 -3 v6z" fill="#d9434f"/><circle cy="9" r="1.8" fill="#b8323e"/><path d="M-1 10 l-3 7 M1 10 l3 7" stroke="#d9434f" stroke-width="1.8" stroke-linecap="round"/></g>`}
   if(D.lights==='on'){const pts=[[440,131],[448,135],[456,138],[464,134],[520,112],[528,108],[536,103],[448,177],[456,180],[462,184],[468,68],[472,74],[512,174],[520,170],[528,167],[486,150],[490,128],[484,196],[492,214],[488,232]],cols=['#ff6b6b','#ffd166','#6bd3ff','#9be27a','#ff9ad5'];
-    s+=pts.map(([x,y],i)=>`<g class="tw" style="animation-delay:${(i*.37%2).toFixed(2)}s">${night?`<circle cx="${x}" cy="${y}" r="4.6" fill="${cols[i%5]}" opacity=".35"/>`:''}<circle cx="${x}" cy="${y}" r="1.7" fill="${cols[i%5]}"/></g>`).join('')}
-  if(D.snowman==='on')s+=`<g transform="translate(164 262)"><ellipse cy="2" rx="16" ry="3.4" fill="rgba(90,100,140,.2)"/><circle cy="-10" r="13" fill="#fbfdff"/><circle cy="-29" r="9.4" fill="#fbfdff"/><circle cy="-44" r="7.2" fill="#fbfdff"/><path d="M-12 -12 a13 13 0 0 0 24 0" fill="none" stroke="#dfe8f2" stroke-width="2"/>
-    <circle cx="-2.6" cy="-46" r="1" fill="#2b2b33"/><circle cx="2.6" cy="-46" r="1" fill="#2b2b33"/><path d="M0 -43.6 l7 1.4 -7 1.4z" fill="#f29a3e"/><path d="M-6 -36.4 q6 3.4 12 0 v3 q-6 3.4 -12 0z" fill="#d9434f"/><path d="M3 -34 l2 9 3 -1 -2 -8z" fill="#d9434f"/>
-    <circle cy="-31" r="1" fill="#2b2b33"/><circle cy="-26" r="1" fill="#2b2b33"/><path d="M-9 -30 l-10 -7 M-16 -35 l-2 -4 M9 -30 l10 -6 M16 -34 l3 -3" stroke="#7a5236" stroke-width="1.4" stroke-linecap="round"/>
-    <path d="M-7 -51 h14 v-3 h-11 z" fill="#2b2b33"/><rect x="-5" y="-60" width="10" height="7" rx="1" fill="#2b2b33"/><rect x="-5" y="-55" width="10" height="1.8" fill="#d9434f"/></g>`;
+    const wire=[[[440,131],[448,135],[456,138],[464,134]],[[520,112],[528,108],[536,103]],[[448,177],[456,180],[462,184]],[[468,68],[472,74]],[[512,174],[520,170],[528,167]],[[490,128],[486,150],[484,196],[492,214],[488,232]]];
+    s+=wire.map(w=>`<path d="M${w.map(p=>p.join(' ')).join(' L')}" stroke="#3d4a3a" stroke-width=".6" fill="none" opacity=".7"/>`).join('');
+    s+=pts.map(([x,y],i)=>`<g class="tw" style="animation-delay:${(i*.37%2).toFixed(2)}s">${night||ph==='dusk'?`<circle cx="${x}" cy="${y}" r="5.2" fill="${cols[i%5]}" opacity="${night?.38:.22}"/>`:''}<ellipse cx="${x}" cy="${y+.6}" rx="1.6" ry="2.1" fill="${cols[i%5]}"/><circle cx="${x-.5}" cy="${y}" r=".55" fill="#fff" opacity=".8"/></g>`).join('')}
+  if(D.snowman==='on')s+=`<defs><radialGradient id="gsnowball" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="${night?'#dfe6f7':'#ffffff'}"/><stop offset=".7" stop-color="${night?'#c3cde8':'#eef3fa'}"/><stop offset="1" stop-color="${night?'#98a6cf':'#cfd9ea'}"/></radialGradient></defs>
+    <g transform="translate(164 262)"><ellipse cy="3" rx="22" ry="4.5" fill="url(#gshadow)"/><circle cy="-10" r="13.5" fill="url(#gsnowball)"/><circle cy="-29" r="9.8" fill="url(#gsnowball)"/><circle cy="-44" r="7.4" fill="url(#gsnowball)"/>
+    <circle cx="-2.6" cy="-46" r="1.1" fill="#2b2b33"/><circle cx="2.6" cy="-46" r="1.1" fill="#2b2b33"/><circle cx="-2.9" cy="-46.4" r=".35" fill="#fff"/><circle cx="2.3" cy="-46.4" r=".35" fill="#fff"/>
+    <path d="M0 -43.6 l7.5 1.6 -7.5 1.2z" fill="#f29a3e"/><path d="M0 -43 l7.5 1 -7.5 .6z" fill="#d97b28"/><path d="M-3 -40.4 q3 1.4 6 0" stroke="#2b2b33" stroke-width=".8" fill="none" stroke-linecap="round"/>
+    <circle cx="-4.6" cy="-42.4" r="1.4" fill="#f4a3ae" opacity=".55"/><circle cx="4.6" cy="-42.4" r="1.4" fill="#f4a3ae" opacity=".55"/>
+    <path d="M-7 -36.6 q7 3.6 14 0 v3.2 q-7 3.6 -14 0z" fill="#d9434f"/><path d="M-4 -35 v3 M0 -34.4 v3.4 M4 -35 v3" stroke="#fff" stroke-width="1" opacity=".6"/><path d="M3 -34 l2.4 10 3.4 -1 -2.4 -9z" fill="#c23a46"/><path d="M5.4 -24 l3.4 -1 M5.2 -25.4 l3.2 -1" stroke="#fff" stroke-width=".8" opacity=".6"/>
+    <circle cy="-31" r="1.1" fill="#2b2b33"/><circle cy="-26" r="1.1" fill="#2b2b33"/><circle cy="-13" r="1.1" fill="#2b2b33"/>
+    <path d="M-9 -30 l-11 -7 M-16 -34.5 l-2 -4.4 M-18 -36 l-4 -1 M9 -30 l11 -6 M16 -33.5 l3 -3.4 M18 -35 l4 .6" stroke="#7a5236" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M-8 -51 h16 v-2.6 h-16z" fill="#2b2b33"/><rect x="-5.4" y="-61" width="10.8" height="8.4" rx="1.2" fill="#2b2b33"/><rect x="-5.4" y="-55.6" width="10.8" height="2" fill="#d9434f"/><path d="M-4 -60 v6" stroke="#fff" stroke-width=".8" opacity=".25"/>
+    <path d="M-8 -53.6 q8 -2 16 0" stroke="${night?'#9aa8d0':'#fff'}" stroke-width="1.2" fill="none" opacity=".6"/></g>`;
   return s;
 }
 function plantSVG(pl,now){
