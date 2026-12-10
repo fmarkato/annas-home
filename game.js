@@ -36,7 +36,25 @@ const toyCount=()=>FURN.filter(c=>placed(c.k)?.toy).length+(S.owned.wand?1:0)+1;
 const decorCount=()=>FURN.filter(c=>(c.decor||c.tab==='hol')&&c.k!=='hats'&&has(c.k)).length+Object.values(S.style).filter((v,i)=>v!==Object.values(DEF().style)[i]).length;
 const catById=id=>S.cats.find(c=>c.id===id);
 const level=()=>{let l=0;LEVELS.forEach((x,i)=>{if(S.zoom.xp>=x)l=i+1});return Math.min(l,LEVELS.length)};
-const relKey=(a,b)=>[a,b].sort().join('|'), rel=(a,b)=>S.rel[relKey(a,b)]??30, addRel=(a,b,d)=>{S.rel[relKey(a,b)]=clamp(rel(a,b)+d,0,100)};
+const relKey=(a,b)=>[a,b].sort().join('|'), rel=(a,b)=>S.rel[relKey(a,b)]??30;
+/* friendship stages between two cats */
+const REL_STAGES=[{min:80,k:'best',name:'Best friends',icon:'💞'},{min:50,k:'friends',name:'Friends',icon:'💗'},{min:25,k:'along',name:'Getting along',icon:'🤍'},{min:0,k:'strangers',name:'Strangers',icon:'·'}];
+const relStage=v=>REL_STAGES.find(x=>v>=x.min);
+/* personality chemistry: how fast two cats warm to each other */
+function chem(c1,c2){if(!c1||!c2)return 1;const A1=c1.traits||[],B1=c2.traits||[],both=t=>A1.includes(t)&&B1.includes(t),any=t=>A1.includes(t)||B1.includes(t);
+  let m=1;if(both('playful'))m+=.6;else if(any('playful'))m+=.2;if(any('cuddly'))m+=.4;if(both('foodie'))m+=.2;if(both('proud'))m-=.4;if(any('shy'))m-=.25;if(any('skittish'))m-=.25;return clamp(m,.4,2)}
+function addRel(a,b,d){const k=relKey(a,b),before=rel(a,b),after=clamp(before+d,0,100);S.rel[k]=after;
+  if(d>0){const s0=relStage(before),s1=relStage(after);if(s1.min>s0.min){S.relMs??={};if((S.relMs[k]||0)<s1.min){S.relMs[k]=s1.min;relMilestone(a,b,s1)}}}}
+function relMilestone(a,b,st){const c1=catById(a),c2=catById(b);if(!c1||!c2)return;
+  const msg=st.k==='best'?`${c1.name} and ${c2.name} are best friends now! 💞`:st.k==='friends'?`${c1.name} and ${c2.name} have become friends! 💗`:`${c1.name} and ${c2.name} are starting to get along.`;
+  const x=A.get(a),y=A.get(b);if(x&&y&&!x.el.classList.contains('hidden')){for(let i=0;i<(st.k==='along'?1:3);i++)setTimeout(()=>heart((x.x+y.x)/2+rand(-10,10),Math.min(x.y,y.y)-40),i*300)}
+  if(st.k!=='along'&&!tv)sfx('levelup');toast(msg)}
+let relTickAt=0;
+/* cats that spend calm time near each other slowly become friends */
+function relTick(now){if(now-relTickAt<15000)return;relTickAt=now;const calm=['sit','sleep','eat','groom','knead','loaf','content','window','held','social'];
+  const L=[...A.values()].filter(a=>!a.el.classList.contains('hidden')&&calm.includes(a.state));
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.hypot(a.x-b.x,a.y-b.y)>95)continue;const r=rel(a.id,b.id);if(r<5)continue;
+    addRel(a.id,b.id,.12*chem(catById(a.id),catById(b.id))*(a.state==='sleep'&&b.state==='sleep'?1.5:1))}}
 let tv=false, snowing=true, snowNext=Date.now()+rand(240,480)*1000, phase='day', previewPhase=null;
 function syncLitter(){const n=1+(has('litter2')?1:0);while(S.litter.length<n)S.litter.push({dirt:0,tier:'basic'});S.litter.length=n}
 
@@ -142,7 +160,7 @@ With lots of love, Phoebs
 
 PS: You can now call me when you want me to join you on the couch.`;
 /* ===== Title screen: shown every time the game opens ===== */
-const GAME_VERSION='v1.10 · Dec 10';
+const GAME_VERSION='v1.11 · Dec 10';
 let titleUp=false,titleMode='start';const titleQ=[];
 const afterTitle=fn=>{if(titleUp)titleQ.push(fn);else fn()};
 function titleInstallStep(){return S.story.stage==='intro'&&!isApp()&&!inFrame&&!(S.install&&S.install.done)&&(phoneKind()!=='desktop'||installEvt)}
@@ -327,8 +345,10 @@ function decide(a){
   const now=Date.now();
   for(const b of A.values()){
     if(b===a||busy(b)||b.on||now-(a.socAt||0)<60000||now-(b.socAt||0)<60000)continue;const bc=catById(b.id);if(!bc)continue;const r=rel(c.id,bc.id),d=Math.hypot(b.x-a.x,b.y-a.y);
-    if(r>=60&&(b.state==='sit'||b.state==='sleep'))add('groom',22+r*.2+(T.includes('cuddly')?10:0),b);
-    if(awake(b)&&r>=40&&c.energy>35&&bc.energy>35&&(T.includes('playful')||(bc.traits||[]).includes('playful'))){add('playfight',10+(100-c.fun)*.3,b);add('chase',8+(100-c.fun)*.25,b)}
+    if(r>=50&&(b.state==='sit'||b.state==='sleep'))add('groom',20+r*.2+(T.includes('cuddly')?10:0),b);
+    if(awake(b)&&c.energy>35&&bc.energy>35&&((r>=35&&(T.includes('playful')||(bc.traits||[]).includes('playful')))||r>=55)){add('playfight',10+(100-c.fun)*.3,b);add('chase',8+(100-c.fun)*.25,b)}
+    if(r>=25&&awake(b)&&a.state!=='sleep'&&d<170&&!b.on)add('boop',10+r*.12,b);
+    if(r>=72&&b.state==='sleep'&&!b.on&&c.energy<70)add('napwith',30+r*.3+(night()?20:0),b);
     if((T.includes('shy')||T.includes('proud'))&&r<35&&d<140&&awake(b))add('standoff',14,b);
   }
   sc.sort((p,q)=>q[1]-p[1]);doAction(a,c,sc[0][0],sc[0][2]);
@@ -360,6 +380,8 @@ function doAction(a,c,k,other){
     if(k==='playfight'||k==='chase'){if(b.on||b.state==='jump')return doAction(a,c,'wander');b.state='held';b.timer=10;b.path=[];a.partner=b.id;
       if(k==='chase'){b.state='walk';const[x,y]=floorPt();b.then='chased';b.path=[];planTo(b,x,y,null,'chased',80);a.queue=[];return goTo(a,clamp(x+(a.x<x?-26:26),36,500),y,'chaseEnd',72)}
       setPose(b,'sit');const side=a.x<b.x?-1:1;return goTo(a,clamp(b.x+side*36,36,500),b.y,'fightCrouch')}
+    if(k==='boop'){b.state='held';b.timer=9;b.path=[];a.partner=b.id;const side=a.x<b.x?-1:1;return goTo(a,clamp(b.x+side*19,36,500),b.y,'boop')}
+    if(k==='napwith'){a.partner=b.id;const side=a.x<b.x?-1:1;return goTo(a,clamp(b.x+side*17,36,500),b.y+.5,'napTogether')}
     if(k==='standoff'){a.dir=b.x>a.x?1:-1;a.state='social';a.timer=2.2;a.after='standoff';a.partner=b.id;setPose(a,'arch',true);mark(a,'angry',2.2);if(!tv)sfx('hiss');
       b.state='held';b.timer=1;b.dir=a.x>b.x?1:-1;setPose(b,'crouch');mark(b,'startle',1.5);addRel(c.id,b.id,-3);return}
   }
@@ -396,6 +418,8 @@ function arrive(a){
   if(t==='ballCrouch'){a.dir=BALLP.x>a.x?1:-1;a.state='crouch';a.timer=rand(.9,1.6);a.after='pounce';return setPose(a,'crouch')}
   if(t==='ballHit'){rollBall(a.dir);a.state='paw';a.timer=1.3;a.after=a.reps-->0?'ballAgain':'playDone';return setPose(a,'paw')}
   if(t==='tunnelIn'){if(!TUN)return arrive(a);a.dir=1;a.state='tunnel';a.timer=1.4;a.el.classList.add('hidden');return}
+  if(t==='boop'){const b=A.get(a.partner);if(b&&b.state==='held'){a.dir=b.x>a.x?1:-1;b.dir=-a.dir;setPose(a,'sit');setPose(b,'sit');a.state='social';a.timer=1.8;a.after='boopDone';b.timer=2.2;return}a.state='sit';a.timer=rand(2,4);setPose(a,'sit');return}
+  if(t==='napTogether'){const b=A.get(a.partner);if(b&&b.state==='sleep'&&Math.hypot(a.x-b.x,a.y-b.y)<30){a.state='sleep';a.timer=Math.max(b.timer||0,rand(30,70));a.dir=b.x>a.x?1:-1;a.napWith=b.id;setPose(a,'sleep');b.timer=Math.max(b.timer||0,a.timer);heart((a.x+b.x)/2,Math.min(a.y,b.y)-30);addRel(a.id,b.id,2*chem(catById(a.id),catById(b.id)));return}a.state='sit';a.timer=rand(3,6);setPose(a,'sit');return}
   if(t==='groom'){const b=A.get(a.partner);if(b&&b.state==='held'){a.dir=b.x>a.x?1:-1;if(b.state!=='sleep'&&b.pose.indexOf('sleep')<0){b.dir=-a.dir}a.state='social';a.timer=7;a.after='groomDone';b.timer=7.5;setPose(a,'groomOther');if(b.pose.indexOf('sleep')<0)setPose(b,'content');return}}
   if(t==='fightCrouch'){const b=A.get(a.partner);if(b&&b.state==='held'){a.dir=b.x>a.x?1:-1;b.dir=-a.dir;a.state='social';a.timer=1.1;a.after='pounceFight';b.timer=6;setPose(a,'crouch');setPose(b,'crouch');return}}
   if(t==='chaseEnd'){const b=A.get(a.partner);c.fun=Math.min(100,c.fun+25);if(b){const bc=catById(b.id);if(bc)bc.fun=Math.min(100,bc.fun+25);addRel(c.id,b.id,1)}a.state='sit';a.timer=rand(3,6);return setPose(a,'sit')}
@@ -422,6 +446,7 @@ function finish(a){
   if(after==='pounce'){return planJump(a,BALLP.x-a.dir*4,BALLP.y,'ballHit')}
   if(after==='ballAgain')return ballApproach(a);
   if(after==='playDone'){c.fun=Math.min(100,c.fun+30)}
+  if(after==='boopDone'){const b=A.get(a.partner);if(b){heart((a.x+b.x)/2,Math.min(a.y,b.y)-34);addRel(c.id,b.id,1.5*chem(c,catById(b.id)));b.state='sit';b.timer=rand(2,5)}a.state='sit';a.timer=rand(2,4);return}
   if(after==='groomDone'){const b=A.get(a.partner);if(b){addRel(c.id,b.id,2);const bc=catById(b.id);if(bc){bc.happy=Math.min(happyCap(bc),bc.happy+4)}if(b.pose.indexOf('sleep')>=0){b.state='sleep';b.timer=rand(10,30)}else{b.state='sit';b.timer=rand(2,5);setPose(b,'sit')}}a.state='sit';a.timer=rand(2,4);return setPose(a,'sit')}
   if(after==='pounceFight'){const b=A.get(a.partner);if(!b)return decide(a);const mx=(a.x+b.x)/2,my=Math.max(a.y,b.y);a.el.classList.add('hidden');b.el.classList.add('hidden');b.state='held';b.timer=4;
     const g=document.createElementNS(NS,'g');g.setAttribute('transform',`translate(${mx} ${my})`);g.innerHTML=cloudSVG(catById(a.id).coat,catById(b.id).coat);$('#fx').appendChild(g);
@@ -714,11 +739,12 @@ function render(){
     panel.innerHTML=head('Shop')+`<div class="tabs scroll">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${k===shopTab?'on':''}">${l}</button>`).join('')}</div>`+body;
   }else if(view==='cats'){
     const bar=(l,v,col,mk)=>`<div class="bl"><span>${l}</span><span>${Math.round(v)}%</span></div><div class="bar">${mk!=null?`<b style="left:${mk}%"></b>`:''}<i style="width:${v}%;background:${col}"></i></div>`;
-    panel.innerHTML=head(`Cats (${S.cats.length}/${roomCap()})`)+(gInit().catnip>0?`<p class="note">You have ${S.garden.catnip} ${S.garden.catnip>1?'sprigs':'sprig'} of catnip. Give one to a cat for zoomies, a happier mood and a little more bond.</p>`:'')+(S.cats.length?S.cats.map(c=>{const pp=petProfile(c);const friends=S.cats.filter(o=>o!==c&&rel(c.id,o.id)>=60).map(o=>esc(o.name));
+    panel.innerHTML=head(`Cats (${S.cats.length}/${roomCap()})`)+(gInit().catnip>0?`<p class="note">You have ${S.garden.catnip} ${S.garden.catnip>1?'sprigs':'sprig'} of catnip. Give one to a cat for zoomies, a happier mood and a little more bond.</p>`:'')+(S.cats.length?S.cats.map(c=>{const pp=petProfile(c);const friends=[];
       return`<div class="crow"><svg class="pv" viewBox="-58 -108 86 114">${catSVG(c.coat,'sit')}</svg><div class="it">${renaming===c.id?
       `<input type="text" id="rn" maxlength="18" value="${esc(c.name)}" aria-label="New name">`:`<b>${esc(c.name)}</b><span>${c.outside?'<b class="outtag">Outside on an adventure</b> · ':''}${cap(lab(c))} · ${pp.label.toLowerCase()}${friends.length?` · friends with ${friends.join(', ')}`:''}</span>`}
       ${(()=>{const st=stageOf(c);return`<span class="trustline">Trust: <b>${STAGES[st]}</b>${st<3?` · ${Math.floor(c.bond)}/${lapNeed(c)} to lap cat`:c.lapFirst?" · loves Anna's lap":" · ready for Anna's lap"}</span>`})()}
       <div class="traits">${(c.traits||[]).map(t=>`<em class="tag" title="${TRAITS[t].home}">${TRAITS[t].label}</em>`).join('')}</div>
+      ${S.cats.length>1?`<div class="friends"><span>Friends:</span>${S.cats.filter(o=>o!==c).sort((x,y)=>rel(c.id,y.id)-rel(c.id,x.id)).map(o=>{const v=rel(c.id,o.id),st=relStage(v);return`<em class="fr fr-${st.k}" title="${st.name}">${esc(o.name)} <i>${st.k==='strangers'?'':st.icon}</i><small>${st.name}</small></em>`}).join('')}</div>`:''}
       <div class="bars">${bar('Full',c.full,'#f2c46d')}${bar('Happy',c.happy,'#e8798f',happyCap(c))}${bar('Bond with Anna',c.bond,'#8fb9a8')}</div></div>
       <div class="cbtns">${renaming===c.id?`<button class="sm" data-save="${c.id}">Save</button>`:`<button class="sm ghost" data-rename="${c.id}">Rename</button>`}${!c.outside&&S.garden?.catnip>0?`<button class="sm ghost" data-catnip="${c.id}">Give catnip</button>`:''}${c.outside?`<button class="sm" data-callback="${c.id}">${c.outside.phase==='back'?'Let in':'Call back'}</button>`:''}</div></div>`}).join('')+`<p class="note">The line on the happiness bar is the most happiness this cat can reach right now. Better food, cleaner litter, toys and decorations raise it. Petting builds the bond, but each cat has its own limit.</p>`:
       `<p class="note">No cats yet.</p>`)+(S.returning.length?`<p class="note">${S.returning.length} ${S.returning.length>1?'cats are':'cat is'} still thinking it over. They'll be back.</p>`:'');
@@ -959,7 +985,7 @@ card.addEventListener('click',e=>{
   if(d.story!=null)return storyChoice(+d.story);
   if(d.ev==='later'){S.returning.push({cat:ev.cat,type:ev.type,tries:ev.tries,at:Date.now()+rand(3,6)*HOUR});return done()}
   if(d.pick2)return encounterChoice(d.pick2);
-  if(d.ok){const c=ev.cat,nm=$('#nm');if(nm&&nm.value.trim())c.name=nm.value.trim();c.known=true;c.kt=[...c.traits];c.full=Math.max(c.full,70);c.happy=70;S.cats.push(c);spawn(c,'door');sfx('welcome');toast(`${c.name} moved in!`);renderRoom();return done()}
+  if(d.ok){const c=ev.cat,nm=$('#nm');for(const o of S.cats)if(S.rel[relKey(c.id,o.id)]==null)S.rel[relKey(c.id,o.id)]=Math.round(rand(10,20));if(nm&&nm.value.trim())c.name=nm.value.trim();c.known=true;c.kt=[...c.traits];c.full=Math.max(c.full,70);c.happy=70;S.cats.push(c);spawn(c,'door');sfx('welcome');toast(`${c.name} moved in!`);renderRoom();return done()}
   if(d.no){S.returning.push({cat:ev.cat,type:ev.type,tries:(ev.tries||0)+1,at:Date.now()+rand(3,6)*HOUR});return done()}
 });
 function showBonus(){
@@ -1108,7 +1134,7 @@ const USES={basic:6,clumping:9,premium:14},HUNGER={basic:.083,premium:.07,gourme
 const boxFull=b=>b.dirt>=99.5, bowlCap=()=>S.cats.length*((S.furn.bowl?.v==='auto'?3:1)+(S.furn.bowl2?1:0));
 function simulate(secs,offline){
   jarAdd(rate()*secs);
-  if(offline)return awaySim(secs);
+  if(offline){const h=Math.min(secs/3600,12);if(h>.5){const home=S.cats.filter(c=>!c.outside);for(let i=0;i<home.length;i++)for(let j=i+1;j<home.length;j++){const r=rel(home[i].id,home[j].id);if(r>=10)addRel(home[i].id,home[j].id,h*.8*chem(home[i],home[j]))}}return awaySim(secs)}
   for(const c of S.cats){
     if(c.outside)continue;
     const a=A.get(c.id),asleep=a&&a.state==='sleep',T=c.traits||[],pp=petProfile(c);
@@ -1171,7 +1197,7 @@ function tick(){
   const now=Date.now(),gap=(now-lastTick)/1000;lastTick=now;
   if(gap>20){catchUp(Math.min(14*86400,gap));return}
   const secs=gap;simulate(secs,false);
-  {const nw=Date.now();for(const c of S.cats)updateNeeds(c,A.get(c.id),nw);promoTick(nw);ordersTick(nw);gardenTick(nw);bfTick(nw);giftsTick(secs);outdoorTick(nw,secs);renderJar()}
+  {const nw=Date.now();for(const c of S.cats)updateNeeds(c,A.get(c.id),nw);relTick(nw);promoTick(nw);ordersTick(nw);gardenTick(nw);bfTick(nw);giftsTick(secs);outdoorTick(nw,secs);renderJar()}
   for(const a of A.values())updateOverlay(a);
   const due=S.pens.orders.filter(o=>o.at<=now);if(due.length){S.pens.orders=S.pens.orders.filter(o=>o.at>now);S.pens.parcels+=due.length;renderRoom();sfx('parcel');if(!tv&&!sheet.classList.contains('open'))panTo(PARCEL_POS.x);toast('A parcel arrived! Tap it to unbox your pen.')}
   for(const b of S.zoom.batches)if(now>=b.ready&&!b.told){b.told=1;renderRoom();sfx('ding');toast('Your Zoomies are ready! Tap the craft table.')}

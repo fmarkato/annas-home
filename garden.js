@@ -68,6 +68,7 @@ function fillDish(){
 function giveCatnip(id){
   const G=gInit(),c=catById(id);if(G.catnip<1||!c)return;if(c.outside)return toast(`${c.name} is outside right now.`);
   G.catnip--;sfx('pop');const a=A.get(c.id),T=c.traits||[];
+  for(const o of S.cats)if(o!==c&&!o.outside&&A.get(o.id)&&Math.hypot(A.get(o.id).x-(a?a.x:0),A.get(o.id).y-(a?a.y:0))<160)addRel(c.id,o.id,4);
   c.fun=100;c.happy=Math.min(happyCap(c),c.happy+10);c.bond=Math.min(100,c.bond+(T.includes('playful')?3:2));
   if(a){if(a.state==='sleep'||busy(a)){a.state='sit';a.timer=.1}a.queue=[floorPt(),floorPt(),floorPt()];const[x,y]=a.queue.shift();mark(a,'zoomies',2.8);goTo(a,x,y,'zoom',78);heart(a.x,a.y-38)}
   contentUp(c,a,15);closeSheet();toggleGarden(false);toast(`Catnip for ${c.name}! ${c.sex==='f'?'She':'He'} rolls around, then gets the zoomies. Bond up!`);save();
