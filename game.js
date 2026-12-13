@@ -9,7 +9,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const lab=c=>COAT[c.coat].label, dn=c=>c.known?esc(c.name):`the ${lab(c)} cat`;
 const KEY='annasHome.v3', CS=.38, TIERS=['basic','premium','gourmet'], LTIERS=['basic','clumping','premium'];
 const HOUR=3600*1000, MIN=60*1000;
-const BOWL={x:214,y:286},BOWL2={x:252,y:292},bowls=()=>S.furn&&S.furn.bowl2?[BOWL,BOWL2]:[BOWL],pickBowl=a=>{const bs=bowls();if(bs.length<2)return BOWL;const use=b=>[...A.values()].filter(o=>o!==a&&o.bowl===b&&(o.state==='eat'||o.then==='eat')).length;return use(BOWL)<=use(BOWL2)?BOWL:BOWL2}, LITTER_POS=[{x:470,y:291},{x:112,y:292}], PARCEL_POS={x:395,y:294};
+const BOWL={x:214,y:286},BOWL2={x:252,y:292},bowls=()=>S.furn&&S.furn.bowl2?[BOWL,BOWL2]:[BOWL],pickBowl=a=>{const bs=bowls();if(bs.length<2)return BOWL;const use=b=>[...A.values()].filter(o=>o!==a&&o.bowl===b&&(o.state==='eat'||o.then==='eat')).length;return use(BOWL)<=use(BOWL2)?BOWL:BOWL2}, LITTER_POS=[{x:470,y:291},{x:112,y:292},{x:300,y:296}], PARCEL_POS={x:395,y:294};
 
 /* ---------- state ---------- */
 const DEF=()=>({v:6,coins:60,food:{basic:5,premium:0,gourmet:0},litterStock:{basic:3,clumping:0,premium:0},treats:2,owned:{},
@@ -56,18 +56,20 @@ function relTick(now){if(now-relTickAt<15000)return;relTickAt=now;const calm=['s
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.hypot(a.x-b.x,a.y-b.y)>95)continue;const r=rel(a.id,b.id);if(r<5)continue;
     addRel(a.id,b.id,.12*chem(catById(a.id),catById(b.id))*(a.state==='sleep'&&b.state==='sleep'?1.5:1))}}
 let tv=false, snowing=true, snowNext=Date.now()+rand(240,480)*1000, phase='day', previewPhase=null;
-function syncLitter(){const n=1+(has('litter2')?1:0);while(S.litter.length<n)S.litter.push({dirt:0,tier:'basic'});S.litter.length=n}
+function syncLitter(){const n=1+(has('litter2')?1:0)+(has('litter2')&&has('litter3')?1:0);while(S.litter.length<n)S.litter.push({dirt:0,tier:'basic'});S.litter.length=n}
 
 /* ---------- happiness and petting ---------- */
-function happyCap(c){
-  let v=48;
-  if(c.full>30)v+={basic:0,premium:12,gourmet:22}[c.meal||'basic'];
-  const bonus={basic:0,clumping:6,premium:12};
-  v+=S.litter.reduce((s,b)=>s+(b.dirt<50?bonus[b.tier]:b.dirt<85?0:-14),0)/S.litter.length;
-  if(S.cats.length>2*S.litter.length)v-=6;
-  v+=3*toyCount()+Math.min(12,decorCount()*1.5)+c.bond*.12-8*S.poops.length;
-  return Math.round(clamp(v,25,100));
-}
+/* what lifts or limits a cat's happiness; the cap is 48 plus all of these */
+function happyParts(c){const P=[];const add=(v,lab)=>{if(Math.round(v))P.push([Math.round(v),lab])};
+  if(c.full>30)add({basic:0,premium:12,gourmet:22}[c.meal||'basic'],c.meal==='gourmet'?'gourmet food':'premium food');
+  const bonus={basic:0,clumping:6,premium:12};let dirty=0;
+  const lit=S.litter.reduce((s,b)=>{if(b.dirt>=85)dirty++;return s+(b.dirt<50?bonus[b.tier]:b.dirt<85?0:-14)},0)/S.litter.length;
+  if(lit>0)add(lit,'nice clean litter');else if(lit<0)add(lit,dirty>1?'very dirty litter boxes':'a very dirty litter box');
+  if(S.cats.length>2*S.litter.length)add(-6,`not enough litter boxes for ${S.cats.length} cats`);
+  add(3*toyCount(),'toys');add(Math.min(12,decorCount()*1.5),'a nicely decorated room');add(c.bond*.12,'bond with Anna');
+  if(S.poops.length)add(-8*S.poops.length,S.poops.length>1?`${S.poops.length} accidents on the floor`:'an accident on the floor');
+  return P}
+function happyCap(c){return Math.round(clamp(48+happyParts(c).reduce((s,[v])=>s+v,0),25,100))}
 function petProfile(c){const T=c.traits||[];let cap=T.includes('cuddly')?6:3,refill=T.includes('cuddly')?40:90,gain=T.includes('cuddly')?1.2:1;
   if(T.includes('proud')){cap=Math.min(cap,2);refill=150;gain=2}
   if(T.includes('shy')){cap=c.bond<25?0:(T.includes('cuddly')?3:1);refill=200;gain=2.5}
@@ -160,7 +162,7 @@ With lots of love, Phoebs
 
 PS: You can now call me when you want me to join you on the couch.`;
 /* ===== Title screen: shown every time the game opens ===== */
-const GAME_VERSION='v1.11 · Dec 10';
+const GAME_VERSION='v1.12 · Dec 13';
 let titleUp=false,titleMode='start';const titleQ=[];
 const afterTitle=fn=>{if(titleUp)titleQ.push(fn);else fn()};
 function titleInstallStep(){return S.story.stage==='intro'&&!isApp()&&!inFrame&&!(S.install&&S.install.done)&&(phoneKind()!=='desktop'||installEvt)}
@@ -743,6 +745,7 @@ function render(){
       return`<div class="crow"><svg class="pv" viewBox="-58 -108 86 114">${catSVG(c.coat,'sit')}</svg><div class="it">${renaming===c.id?
       `<input type="text" id="rn" maxlength="18" value="${esc(c.name)}" aria-label="New name">`:`<b>${esc(c.name)}</b><span>${c.outside?'<b class="outtag">Outside on an adventure</b> · ':''}${cap(lab(c))} · ${pp.label.toLowerCase()}${friends.length?` · friends with ${friends.join(', ')}`:''}</span>`}
       ${(()=>{const st=stageOf(c);return`<span class="trustline">Trust: <b>${STAGES[st]}</b>${st<3?` · ${Math.floor(c.bond)}/${lapNeed(c)} to lap cat`:c.lapFirst?" · loves Anna's lap":" · ready for Anna's lap"}</span>`})()}
+      ${(()=>{const cap=happyCap(c),neg=happyParts(c).filter(([v])=>v<0);return cap<100?`<span class="trustline">Happiness can reach <b>${cap}%</b>${neg.length?` · held back by ${neg.map(([v,l])=>`${l} (${v})`).join(', ')}`:''}</span>`:''})()}
       <div class="traits">${(c.traits||[]).map(t=>`<em class="tag" title="${TRAITS[t].home}">${TRAITS[t].label}</em>`).join('')}</div>
       ${S.cats.length>1?`<div class="friends"><span>Friends:</span>${S.cats.filter(o=>o!==c).sort((x,y)=>rel(c.id,y.id)-rel(c.id,x.id)).map(o=>{const v=rel(c.id,o.id),st=relStage(v);return`<em class="fr fr-${st.k}" title="${st.name}">${esc(o.name)} <i>${st.k==='strangers'?'':st.icon}</i><small>${st.name}</small></em>`}).join('')}</div>`:''}
       <div class="bars">${bar('Full',c.full,'#f2c46d')}${bar('Happy',c.happy,'#e8798f',happyCap(c))}${bar('Bond with Anna',c.bond,'#8fb9a8')}</div></div>
@@ -1018,7 +1021,7 @@ function updateTime(){
   phase=previewPhase||(h>=7&&h<16.5?'day':(h>=16.5&&h<19)||(h>=6&&h<7)?'dusk':'night');
   const sky={day:['#9fcfee','#e6f3fa'],dusk:['#7d6fb0','#f4b38f'],night:['#141a3d','#353a72']}[phase];
   setA($('#sk1'),'stop-color',sky[0]);setA($('#sk2'),'stop-color',sky[1]);
-  setA($('#tint'),'opacity',{day:0,dusk:.22,night:1}[phase]);setA($('#tint'),'fill',phase==='night'?'#b6b3ef':'#4a2f62');
+  setA($('#tint'),'opacity',{day:0,dusk:.22,night:.3}[phase]);setA($('#tint'),'fill',phase==='night'?'#1a10c0':'#4a2f62');
   const sc=$('#scene');if(!sc.classList.contains(phase)){sc.classList.remove('day','dusk','night');sc.classList.add(phase)}
   $('#sun').style.display=phase==='day'?'':'none';$('#moon').style.display=$('#stars').style.display=phase==='night'?'':'none';
   $('#clouds').style.display=phase==='night'?'none':'';
